@@ -1,0 +1,20 @@
+name: Mantener activo
+# GitHub pausa los horarios de un repositorio público sin actividad en 60 días. Este paso deja una marca
+# vacía dos veces al mes para que el rastreo automático no se detenga.
+on:
+  schedule:
+    - cron: '23 16 1,15 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  marca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Mantener activo el rastreo automático"
+          git push
