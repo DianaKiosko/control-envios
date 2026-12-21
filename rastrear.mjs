@@ -17,17 +17,17 @@ async function consultar(nav, n) {
   const p = await nav.newPage({ locale: 'es-MX' });
   try {
     const resp = await p.goto(PAGINA + n, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    if (!resp?.ok()) return { rastreo: n, error: 'Paquetexpress respondió ' + resp?.status(), alto: [403, 429].includes(resp?.status()) };
+    if (!resp?.ok()) return { clave: n, error: 'Paquetexpress respondió ' + resp?.status(), alto: [403, 429].includes(resp?.status()) };
     let antes = '';
     for (let i = 0; i < 25; i++) {
       await p.waitForTimeout(1000);
       const t = await p.locator('h1', { hasText: 'Rastrea tu envío' }).first().locator('..').innerText({ timeout: 5000 }).catch(() => '');
       const d = leer(t);
-      if (d.rastreo === n && d.eventos.length && t === antes) return d;
+      if ((d.rastreo === n || d.guia.toUpperCase() === n.toUpperCase()) && d.eventos.length && t === antes) return { ...d, clave: n };
       antes = t;
     }
-    return { rastreo: n, error: 'No se encontró en Paquetexpress' };
-  } catch { return { rastreo: n, error: 'No se pudo consultar' }; } finally { await p.close(); }
+    return { clave: n, error: 'No se encontró en Paquetexpress' };
+  } catch { return { clave: n, error: 'No se pudo consultar' }; } finally { await p.close(); }
 }
 const { activas } = await llamar();
 console.log('Guías por consultar:', activas.length);
