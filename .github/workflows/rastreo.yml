@@ -1,0 +1,21 @@
+name: Rastreo Paquetexpress
+on:
+  workflow_dispatch:
+  schedule:
+    # Lunes a sábado, cada 2 horas de 8:07 a 20:07 en Ciudad de México (UTC-6)
+    - cron: '7 14-22/2 * * 1-6'
+    - cron: '7 0,2 * * 0,2-6'
+permissions:
+  contents: read
+  id-token: write
+concurrency: rastreo
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node rastrear.mjs
