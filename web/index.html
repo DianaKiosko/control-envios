@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=3c06bc37-97f8-46eb-b129-1bd77fba79e3
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<title>Control de envíos</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0b141e);--card:light-dark(#fff,#121f2c);--ink:light-dark(#0f2136,#e8f0f6);--mut:light-dark(#54657a,#9db0c2);--line:light-dark(#dde4eb,#263746);--go:light-dark(#0a7a5f,#3fd3a6);--goink:light-dark(#fff,#06231b);--bad:light-dark(#b3261e,#ff8f86);--side:#10263a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.1}h2{font-size:20px}
+button,input,select,.btn{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+input,select{font-size:16px}button:disabled{opacity:.6;cursor:default}button:not(:disabled),.btn{cursor:pointer}button .i,.btn .i{width:18px;height:18px;margin-right:6px}button,.btn{font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--go);color:var(--goink);border-color:var(--go)}.dan{color:var(--bad)}.lnk{border:0;background:none;color:var(--go);padding:0;min-height:0}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--go);margin:0}
+:focus-visible{outline:3px solid #35b98f;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mu{color:var(--mut);font-size:14px}
+body.ro [data-e]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.navlink{display:flex;align-items:center;gap:10px;color:#dbe7f0;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;min-height:44px}.navlink:hover{background:#1d3a4f}.pv{display:inline-flex;gap:6px;align-items:center;margin:0 8px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+</style></head><body class="ro">
+<style>
+#app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#dbe7f0;padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+aside h3{font-size:13px;color:#a9bfd0;font-weight:600;margin:14px 8px 4px;display:flex;justify-content:space-between;align-items:center}
+aside button{background:none;border:0;color:#dbe7f0;justify-content:flex-start;gap:10px;text-align:left;width:100%;padding:8px 12px;font-weight:500}
+aside button span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.i{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand{margin:0 6px 22px}.brand img{display:block;width:100%;max-width:200px;height:auto;border-radius:4px}.brand span{display:block;margin-top:8px;font-size:13px;color:#a9bfd0;letter-spacing:.01em}
+aside button small{font-size:13px;color:#a9bfd0}
+aside button[aria-current=true]{background:#25465a;color:#fff;font-weight:600}
+aside h3 button{width:44px;justify-content:center;padding:0;color:#a9bfd0}
+aside>div:last-child{margin-top:auto;border-top:1px solid #2f4a5f;padding-top:16px}.carrier{display:flex;gap:12px;align-items:center;padding:0 8px 14px}.carrier b{display:block;font-size:14px;color:#fff}.carrier small{font-size:13px;color:#a9bfd0}.ci{width:40px;height:40px;border-radius:9px;background:#243b4e;display:grid;place-items:center;color:#45d6ab;flex:none}
+#who{padding:0 8px 4px;font-size:14px}#who b{display:flex;align-items:center;gap:8px;font-weight:500}#who b::before{content:"";width:8px;height:8px;border-radius:50%;background:#45d6ab}#who span{color:#a9bfd0;display:block;padding-left:16px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:860px){#app{display:block}aside{padding:12px 16px;display:block}.brand{display:flex;align-items:center;gap:12px;margin:0 0 10px}.brand img{width:130px}.brand span{margin:0}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{width:auto;flex:none}aside h3{margin:4px 0 0}aside>div:last-child{border:0;padding-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.carrier{padding:0}.ci{width:32px;height:32px}#who{padding:0}#who span{display:none}#out{width:auto}}
+</style>
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--side)}#gate form{background:var(--card);border-radius:14px;padding:28px;width:min(420px,100%)}#gate h1{font-size:28px}#gate label,#finv label.f{display:block;margin-top:14px;font-weight:600;font-size:14px}#gate input,#finv .f input,#finv .f select{display:block;width:100%;margin-top:4px;font-weight:400}#gate button{width:100%;margin-top:20px}#ge{color:var(--bad);margin-top:12px}
+.chk{display:flex;gap:10px;align-items:center;min-height:36px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;padding:10px 14px}legend{font-weight:600;font-size:14px;padding:0 6px}
+.u{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);overflow-wrap:anywhere}@media(max-width:900px){.u{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="gate"><form id="fin"><h1 id="gt">Periodos Promocionales</h1><p class="mu" id="gs">Inicia sesión con tu correo.</p>
+<label id="gm">Correo<input id="lc" type="email" autocomplete="username" required></label><label>Contraseña<input id="lp" type="password" autocomplete="current-password" required></label><label id="g2" hidden>Repite la contraseña<input id="lp2" type="password" autocomplete="new-password"></label>
+<button class="pri" id="gb">Entrar</button><p id="ge" role="alert"></p><p class="mu" id="gh" style="margin-top:12px">¿Olvidaste tu contraseña? Pide un enlace nuevo a tu administrador.</p></form></div>
+<div id="app" hidden><aside>
+<div class="brand"><img src="logo-kiosko.png" alt="Kiosko" width="640" height="107"><span>Periodos Promocionales</span></div>
+<nav id="nav"><a href="pedidos.html" id="navPed" class="navlink" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6M9 16h6"/></svg><span>Armado de pedidos</span></a><button data-v="envios"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Control de envíos</span></button><button data-v="imports" data-e><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Importaciones</span></button><button data-v="users" data-e><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg><span>Usuarios autorizados</span></button></nav>
+<h3>Campañas <button id="cnew" data-e aria-label="Nueva campaña"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></h3><nav id="camps" style="flex-wrap:nowrap"></nav>
+<div><div class="carrier"><span class="ci"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6.5" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span><b>Paquetexpress</b><small>Transportista</small></span></div><div id="who"></div><button id="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span>Cerrar sesión</span></button></div></aside>
+<style>
+main{padding:28px clamp(16px,3vw,44px) 60px}
+#k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0 10px}
+#k button{display:block;text-align:left;padding:16px;border-radius:12px;font-weight:500}#k b{display:block;font-size:32px;line-height:1.15}#k button[aria-pressed=true]{border-color:var(--go);box-shadow:0 0 0 1px var(--go)}
+#k i{display:block;width:30px;height:5px;border-radius:3px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:14px}.pad{padding:18px}
+#q{flex:1 1 240px}#mias[aria-pressed=true]{background:var(--go);color:var(--goink);border-color:var(--go)}.ul2{max-height:46vh;overflow:auto;margin:8px 0}.ul2 small{color:var(--mut);margin-left:auto;font-size:12px;text-align:right}.rs{display:block;white-space:nowrap}#sel{background:light-dark(#e4f4ee,#173a33);padding:10px 18px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--mut);background:var(--bg)}th,td{padding:12px 9px;border-top:1px solid var(--line);vertical-align:middle}
+td b{overflow-wrap:anywhere}td .mu{display:block;font-size:13px}.act .btn,.act button{display:flex;width:104px;font-size:14px;padding:6px 10px;min-height:44px}.act{white-space:nowrap}.act button{margin-top:6px}td .chip{margin:2px 0;white-space:nowrap}
+.chip{display:inline-block;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600;background:light-dark(#e8edf2,#2a3a49)}
+.c4{background:light-dark(#d9f2e6,#14483a)}.cT{background:light-dark(#e6e4fb,#37336b)}.cI{background:light-dark(#fde0dd,#5b2420)}
+#msg{min-height:24px;margin-top:10px}
+@media(min-width:1381px){th:nth-child(3){width:165px}td:nth-child(3){min-width:150px}}
+@media(max-width:1380px){thead{display:none}tr{display:grid;grid-template-columns:32px minmax(0,1.2fr) minmax(0,1fr);gap:6px 12px;padding:14px 16px;border-top:1px solid var(--line)}td{border:0;padding:0}td:first-child{grid-row:1/7}.act{grid-column:2/-1;display:flex;gap:8px}.act .btn,.act button{width:auto;margin:0}body.ro td:first-child{display:block!important;visibility:hidden}.wide{display:none}td[data-l]::before{content:attr(data-l);color:var(--mut);font-size:13px}td[data-l] .mu{display:inline}}
+@media(max-width:620px){#k{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:28px}tr{grid-template-columns:32px minmax(0,1fr)}td:first-child{grid-row:1/10}}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto}dialog::backdrop{background:#0a1826aa}
+dialog label{display:block;margin-top:12px;font-weight:600;font-size:14px}dialog label input,dialog label select{width:100%;display:block;margin-top:4px;font-weight:400}dialog .row{margin-top:18px}
+ol{list-style:none;padding:0;margin:14px 0 0}li{border-left:3px solid var(--go);padding:0 0 14px 14px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:620px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="v-envios"><div class="row sp"><div><p class="mu" style="margin:0 0 2px">Seguimiento de guías</p><h1 id="vt">Todas las guías</h1><p class="mu" id="sub">Cargando envíos…</p></div>
+<div class="row"><button id="upd">Actualizar estatus</button><button id="badd" data-e><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar guía manual</button><button class="pri" id="bimp" data-e><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Subir Excel del proveedor</button></div></div>
+<div id="k"></div><div id="msg" role="status" class="mu"></div>
+<style>
+#fotos .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+#fotos figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--bg);aspect-ratio:4/3}
+#fotos figure button.v{all:unset;cursor:pointer;display:block;width:100%;height:100%}#fotos img{width:100%;height:100%;object-fit:cover;display:block}
+#fotos .x{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;border-radius:50%;background:#10263aCC;color:#fff;border:0;font-size:18px;justify-content:center}
+#dfoto{width:min(1000px,calc(100vw - 24px))}#dfoto img{display:block;max-width:100%;max-height:75vh;margin:auto;border-radius:8px}
+</style>
+<div class="card pad" id="fotos" hidden><div class="row sp"><div><h2>Fotos de referencia</h2><p class="mu" id="fm">Material que se envía en esta campaña.</p></div><label class="btn" data-e id="fsub">Agregar fotos<input type="file" id="ffile" accept="image/jpeg,image/png,image/webp" multiple hidden></label></div><div class="g" id="fg"></div></div>
+<div class="card"><div class="pad"><div class="row sp"><h2 id="lt">Listado de envíos</h2><div class="row"><button id="cdel" class="dan" data-e hidden>Eliminar campaña</button><a class="btn" id="live" target="_blank" rel="noopener">Rastrear lote</a><button id="exp" hidden>Exportar</button></div></div>
+<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Buscar guía, rastreo, destino, responsable o quién recibió" aria-label="Buscar"><button id="mias" aria-pressed="false">Solo mis guías</button></div></div>
+<div id="sel" class="row" data-e hidden><b id="sn"></b><select id="smv" aria-label="Mover a campaña"></select><button id="sas">Asignar responsables</button><button id="sdel" class="dan">Eliminar</button></div>
+<table><thead><tr><th data-e><input type="checkbox" id="all" aria-label="Seleccionar todas"></th><th>Guía / Rastreo</th><th>Destino</th><th>Campaña</th><th>Fecha de envío</th><th>Estatus</th><th>Entrega estimada</th><th>Fecha de entrega</th><th>Incidencia</th><th>Responsables</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table><p class="pad mu" id="none" hidden></p></div></section>
+<section id="v-imports" hidden><h1>Importaciones</h1><p class="mu">Agrega guías de dos formas. Si una guía ya está en el tablero, no se duplica.</p><div class="steps" style="margin-top:14px"><div class="card pad"><h2>Excel del proveedor</h2><p class="mu" style="margin:6px 0 14px">Sube el archivo tal como te llega, aunque traiga guías que ya subiste. Solo se toman la guía y el número de rastreo.</p><button class="pri" data-go="bimp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Subir Excel</button></div><div class="card pad"><h2>Una guía a mano</h2><p class="mu" style="margin:6px 0 14px">Escribe el número de guía, el de rastreo o ambos. El resto lo toma de Paquetexpress.</p><button data-go="badd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar guía manual</button></div></div><h2 style="margin-top:26px">Archivos subidos</h2><div class="card" id="il"></div></section>
+<section id="v-users" hidden><h1>Usuarios autorizados</h1><p class="mu">Invita usuarios, define su rol y las campañas que pueden consultar.</p>
+<form class="card pad" id="finv"><h2>Invitar usuario</h2><div class="two"><label class="f">Correo electrónico<input id="vc" type="email" required></label><label class="f">Rol<select id="vr"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="proveedor">Proveedor externo</option></select></label></div><label class="f" id="vpl" hidden>Proveedor<select id="vp"></select></label><label class="chk" id="val" hidden><input type="checkbox" id="va"> Puede armar pedidos de impresión</label>
+<fieldset id="vf"><legend>Campañas autorizadas</legend><div id="vl"></div></fieldset><button class="pri" style="margin-top:14px">Generar invitación</button></form>
+<p id="um" class="mu" role="status" style="min-height:24px;margin-top:10px"></p>
+<div class="card pad" id="provc"><h2>Proveedores de impresión</h2><p class="mu" style="margin:4px 0 10px">Empresas que imprimen. Invita a su gente con el rol Proveedor externo: solo verán los pedidos que les envíes.</p><form class="row" id="fpv"><input id="npv" maxlength="80" placeholder="Nombre de la empresa" required style="flex:1 1 220px"><button>Agregar proveedor</button></form><div id="pvl" class="mu" style="margin-top:10px"></div></div><div class="card"><h2 class="pad">Cuentas</h2><div id="ul"></div></div><div class="card" id="pc"><h2 class="pad">Invitaciones pendientes</h2><div id="pl"></div></div></section>
+</main></div>
+<dialog id="dimp"><h2>Subir Excel del proveedor</h2><p class="mu">Solo se toman el número de guía y el de rastreo. Las guías que ya estén en el tablero no se duplican ni se cambian de campaña. Lo demás llega de Paquetexpress en la siguiente consulta.</p><form id="fimp"><label>Archivo del proveedor<input type="file" id="file" accept=".xls,.xlsx,.csv" required></label><label>Campaña para las guías nuevas<select id="icamp"></select></label><label id="inl" hidden>Nombre de la campaña nueva<input id="iname" maxlength="60"></label><div class="row"><button class="pri">Importar</button><button type="button" data-c>Cancelar</button></div></form></dialog>
+<dialog id="dadd"><h2>Agregar guía manual</h2><p class="mu">Escribe al menos uno de los dos números.</p><form id="fadd"><label>Número de guía<input id="ag" placeholder="Ej. CLQ02BA35357" autocapitalize="characters"></label><label>Número de rastreo<input id="ar" inputmode="numeric" placeholder="13 dígitos"></label><label>Cliente (opcional)<input id="ac"></label><label>Campaña<select id="acamp"></select></label><div class="row"><button class="pri">Guardar</button><button type="button" data-c>Cancelar</button></div></form></dialog>
+<dialog id="dnew"><h2>Nueva campaña</h2><form id="fnew"><label>Nombre<input id="nname" required maxlength="60"></label><div class="row"><button class="pri">Crear</button><button type="button" data-c>Cancelar</button></div></form></dialog>
+<dialog id="dinc"><h2>Editar guía</h2><p class="mu" id="ninfo"></p><form id="finc"><label>Entrega estimada<input id="nest" type="date"></label><label>Incidencia<select id="ntipo"><option value="">Sin incidencia</option><option>Retraso</option><option>Mercancía dañada</option><option>Paquete extraviado</option><option>Entrega incompleta</option><option>Dirección incorrecta</option><option>Cliente ausente o rechazó</option><option>Otro percance</option></select></label><label>Nota<input id="nnota" maxlength="200" placeholder="Detalle, folio de reporte o acuerdo"></label><div class="row"><button class="pri">Guardar</button><button type="button" data-c>Cancelar</button></div></form></dialog>
+<dialog id="dlink"><h2 id="kt"></h2><p id="kp" class="mu" style="margin-top:8px"></p><label>Enlace<input id="kl" readonly></label><div class="row"><button type="button" class="pri" id="kc">Copiar enlace</button><button type="button" data-c>Cerrar</button></div></dialog>
+<dialog id="dper"><h2>Editar permisos</h2><p class="mu" id="pn"></p><form id="fper"><label>Rol<select id="pr"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="proveedor">Proveedor externo</option></select></label><label id="ppl" hidden>Proveedor<select id="pp"></select></label><label class="chk" id="pal" hidden><input type="checkbox" id="pa2"> Puede armar pedidos de impresión</label><fieldset id="pf"><legend>Campañas autorizadas</legend><div id="pcs"></div></fieldset><div class="row"><button class="pri">Guardar</button><button type="button" data-c>Cancelar</button></div></form></dialog>
+<dialog id="dfoto"><img id="fbig" alt=""><div class="row"><a class="btn" id="fdl" target="_blank" rel="noopener">Abrir en tamaño original</a><button type="button" data-c>Cerrar</button></div></dialog>
+<dialog id="dask"><h2 id="qt"></h2><p id="qp" style="margin-top:8px"></p><div class="row" id="qb"></div></dialog>
+<dialog id="dasig"><h2 id="at">Asignar responsables</h2><p class="mu" id="ainfo"></p><form id="fasig"><div id="al" class="ul2"></div><p class="mu" id="amodo"></p><div class="row"><button class="pri">Guardar</button><button type="button" data-c>Cancelar</button></div></form></dialog>
+<dialog id="ddet"><div id="det"></div><div class="row"><button type="button" data-c>Cerrar</button></div></dialog>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/xlsx.js"></script>
+<script src="app.js"></script></body></html>

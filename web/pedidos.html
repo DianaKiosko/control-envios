@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armado de pedidos · Periodos Promocionales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f5f5f5,#121212);--mint:#b8f5d0;--mintInk:light-dark(#0b3d22,#b8f5d0);--warn:light-dark(#8a4b00,#ffc78a);--warnBg:light-dark(#fff3e2,#2b1c08);--bad:light-dark(#b3261e,#ff9a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+textarea{min-height:70px;width:100%}
+:focus-visible{outline:3px solid #2ea36a;outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.band{padding:20px max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:light-dark(#111,#000);color:#fff;border-bottom:1px solid #222}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+header input,header select{background:#1b1b1b;border-color:#333;color:#fff}
+header .btn{border-color:#fff;background:#111;color:#fff}
+header .btn.pri{background:var(--mint);color:#0b3d22;border-color:var(--mint)}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.src{font-size:14px;color:#bbb}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+.count{font-weight:500;color:var(--mute)}
+main .view{display:none}main .view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+#drop{background:var(--mint);color:#0b3d22;padding:clamp(24px,4vw,48px) max(4vw,16px);display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:230px;cursor:pointer;border:0;text-align:left}
+#drop.over{background:#8fe9b3}
+#drop b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:clamp(28px,4vw,44px);line-height:1.05}
+#drop span{max-width:46ch}
+.kpis{padding:24px max(4vw,16px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-content:center}
+.kpi b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:clamp(30px,4vw,44px);line-height:1}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.alert b{color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 220px;max-width:360px}
+.art{display:grid;grid-template-columns:120px minmax(0,1fr) 150px;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.art.off{opacity:.5}
+@media(max-width:700px){.art{grid-template-columns:84px minmax(0,1fr)}.art .tot{grid-column:1/-1;text-align:left}}
+.thumb{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:8px;border:1px solid var(--line)}
+.fname{width:100%;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.grid label>*{color:var(--ink)}
+.segs{display:flex;gap:6px;flex-wrap:wrap}
+.seg{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.seg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-size:14px!important;min-height:44px}
+.chk input{min-height:0;width:20px;height:20px}
+.read{font-size:13px;color:var(--mute);margin-top:8px}
+.avisos{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.avisos li{font-size:13px;background:var(--warnBg);color:var(--warn);padding:6px 10px;border-radius:6px}
+.tot{text-align:right}
+.tot b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:34px;line-height:1}
+.tot small{color:var(--mute);font-size:13px;display:block}
+.tot .zs{margin-top:8px;font-size:13px;color:var(--mute);line-height:1.6}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+@media(max-width:700px){.acts{justify-content:flex-start}}
+details summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.zchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.zchips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.zchips button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#0b3d22}
+.zona{margin-bottom:36px}
+.zhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:4px}
+.zhead b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:20px;font-weight:700}
+td img{width:64px;height:64px;object-fit:contain;background:var(--soft);border-radius:6px;display:block}
+td.file{font-weight:600;overflow-wrap:anywhere;max-width:340px}
+tr.sub td{background:var(--soft);font-weight:600}
+.matrix td,.matrix th{white-space:nowrap}
+.matrix td.file{white-space:normal;min-width:220px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--mute);margin:2px 4px 0 0}
+.ok{color:#1c7a47}.no{color:var(--bad)}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.ref table td,.ref table th{padding:6px 8px}
+.code{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:clamp(18px,2.6vw,26px);background:var(--mint);color:#0b3d22;padding:16px 18px;border-radius:10px;overflow-wrap:anywhere}
+.code i{font-style:normal;opacity:.6}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;display:none;z-index:20;max-width:90vw}
+#prog{height:4px;background:var(--mint);width:0;transition:width .2s}
+@media(prefers-reduced-motion:reduce){#prog{transition:none}}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;background:#2ea36a}#carga.err{border-color:var(--bad)}
+.repbox{border:2px solid var(--ink);border-radius:12px;padding:16px;margin-bottom:18px}.repbox p{margin:6px 0 10px}
+ul.rep{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}ul.rep li{display:flex;gap:10px;align-items:center;font-size:14px}ul.rep img{width:56px;height:56px;object-fit:contain;background:var(--soft);border-radius:6px;flex:none}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.lcard{border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;background:var(--bg)}.lcard[aria-pressed=true]{border:2px solid var(--ink)}.lcard b{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}@media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}.tile{margin:0;font-size:13px;line-height:1.3}.tile img,.tile .hole{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:8px;border:1px solid var(--line);display:block}.tile .hole{display:flex;align-items:center;justify-content:center;background:light-dark(#fde8e6,#3a1210);border:2px dashed var(--bad);color:var(--bad);font-weight:700}.tile figcaption{margin-top:4px;font-weight:600}.tile small{display:block;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.miss figcaption{color:var(--bad)}.store.bad{border-color:var(--bad)}.shead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:light-dark(#f3f6f9,#0b141e)}
+.gcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:28px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+.gcard label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}.glogo{width:150px;height:auto}
+.hlogo{height:34px;width:auto;background:#fff;border-radius:6px;padding:4px 8px}
+header select{max-width:300px}
+.estado{font-size:14px;padding:6px 12px;border-radius:999px;background:#333;color:#fff}.estado.env{background:var(--mint);color:#0b3d22}
+#saveTxt{color:#bbb;font-size:14px}
+body.prov [data-arma]{display:none!important}body.solo [data-edita]{display:none!important}
+fieldset.plain{border:0;margin:0;padding:0;min-width:0}
+.coels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 14px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px}
+.coels h4{grid-column:1/-1;margin:10px 0 2px;font-size:14px}.coels label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:30px}
+.coels input{min-height:0;width:18px;height:18px}
+.ck td:first-child{width:44px}.ck input{min-height:0;width:22px;height:22px}.ck tr.hecho td{opacity:.55}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 24px))}
+dialog label{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:14px;color:var(--mute)}dialog label.chk{flex-direction:row}
+dialog::backdrop{background:#0008}
+.store{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="gate" hidden>
+  <form id="fin" class="gcard"><img src="logo-kiosko.png" alt="Kiosko" class="glogo" width="640" height="107">
+    <h1>Periodos Promocionales</h1><p class="note">Inicia sesión con tu correo.</p>
+    <label>Correo<input id="lc" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" id="gb">Entrar</button><p id="ge" role="alert" class="no"></p>
+    <p class="note">¿Olvidaste tu contraseña? Pide un enlace nuevo a tu administrador.</p></form>
+</div>
+<div id="app" hidden>
+<header class="band">
+  <div class="wrap">
+    <div class="hrow"><img src="logo-kiosko.png" alt="Kiosko" class="hlogo" width="640" height="107"><div><h1>Periodos Promocionales</h1><span class="src" id="seccion">Armado de pedidos</span></div></div>
+    <div class="hrow src"><a class="btn sm" id="lnkEnvios" href="./">Control de envíos</a><span id="who"></span><button class="btn sm" id="bSalir">Salir</button></div>
+  </div>
+  <div class="wrap" style="margin-top:14px">
+    <div class="hrow">
+      <select id="pCamp" aria-label="Campaña"></select>
+      <select id="pPed" aria-label="Pedido"></select>
+      <button class="btn sm" id="bNuevo" data-arma>Nuevo pedido</button>
+    </div>
+    <div class="hrow" id="pedCtl">
+      <input id="pNombre" aria-label="Nombre del pedido" placeholder="Nombre del pedido" style="width:220px">
+      <select id="pTipo" aria-label="Tipo de pedido">
+        <option value="FN">Formato nuevo</option>
+        <option value="REMOD">Remodeladas</option>
+        <option value="ROJO">Rojas</option>
+        <option value="TODAS">Todas las tiendas</option>
+      </select>
+      <select id="pProv" aria-label="Proveedor que imprime"></select>
+      <span class="estado" id="pEstado"></span>
+      <button class="btn sm" id="bEnviar" data-arma>Enviar al proveedor</button>
+      <button class="btn pri" id="bExcel">Excel para proveedor</button>
+    </div>
+    <div class="hrow src">
+      <span id="srcTxt">Cargando consolidado…</span>
+      <button class="btn sm" id="bCons" data-arma>Actualizar consolidado</button>
+      <span id="saveTxt"></span>
+    </div>
+  </div>
+</header>
+<div id="prog"></div>
+<nav aria-label="Secciones">
+  <div class="wrap">
+    <a href="#artes" data-v="artes" data-arma>Artes <span class="count" id="cArtes"></span></a>
+    <a href="#zonas" data-v="zonas">Resumen por zona</a>
+    <a href="#control" data-v="control" data-arma>Control <span class="count" id="cControl"></span></a>
+    <a href="#tiendas" data-v="tiendas" data-arma>Por tienda <span class="count" id="cTiendas"></span></a>
+    <a href="#listas" data-v="listas" data-arma>Listas de tiendas <span class="count" id="cListas"></span></a>
+    <a href="#checklist" data-v="checklist">Checklist por tienda</a>
+    <a href="#consolidado" data-v="consolidado">Consolidado</a>
+    <a href="#nombres" data-v="nombres" data-arma>Cómo nombrar</a>
+  </div>
+</nav>
+<main>
+  <section class="view" id="v-artes">
+    <div class="hero">
+      <button id="drop" type="button" data-edita>
+        <b>Suelta aquí los artes</b>
+        <span>Imágenes, un ZIP o carpetas completas. Quito copias repetidas, uso la versión de CAMBIOS cuando hay dos y junto las adaptaciones de medida; luego calculo las piezas por zona.</span>
+      </button>
+      <div class="kpis">
+        <div class="kpi"><b id="kArtes">0</b><span>artes en el pedido</span></div>
+        <div class="kpi"><b id="kPiezas">0</b><span>piezas a imprimir</span></div>
+        <div class="kpi"><b id="kTiendas">0</b><span id="kTiendasL">tiendas en el pedido</span></div>
+        <div class="kpi" id="kAvBox"><b id="kAvisos">0</b><span>artes por revisar</span></div>
+      </div>
+    </div>
+    <div class="band"><div class="wrap">
+      <div class="tools">
+        <input type="search" id="fArtes" placeholder="Buscar arte" aria-label="Buscar arte">
+        <div class="hrow">
+          <button class="btn sm" id="bCarpeta" data-edita>Subir carpeta</button>
+          <button class="btn sm" id="bVaciar" data-edita>Vaciar pedido</button>
+          <button class="btn sm" id="bDeshacer" disabled data-edita>Deshacer</button>
+        </div>
+      </div>
+      <div id="carga" class="repbox" hidden></div>
+      <div id="reporte"></div>
+      <fieldset id="fsLista" class="plain"><div id="lista"></div></fieldset>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-zonas"><div class="band"><div class="wrap">
+    <div class="tools"><h2>Resumen por zona</h2>
+      <label class="chk"><input type="checkbox" id="optSeg"> Separar por segmento</label>
+    </div>
+    <div class="zchips" id="zchips"></div>
+    <div id="zonasOut"></div>
+  </div></div></section>
+
+  <section class="view" id="v-control"><div class="band"><div class="wrap">
+    <div class="tools"><h2>Control de cobertura</h2></div>
+    <p class="note">Cada elemento que usa el pedido, cuántas tiendas lo tienen y cuántas quedaron sin arte. "Sin arte" puede ser correcto (por ejemplo, la mitad superior del póster 2 la cubre cerveza), pero revísalo antes de mandar el pedido.</p>
+    <div id="ctrlOut"></div>
+  </div></div></section>
+
+  <section class="view" id="v-tiendas"><div class="band"><div class="wrap">
+    <div class="tools"><h2>Revisión por tienda</h2></div>
+    <div class="kpis" id="tKpis" style="padding:0 0 16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+    <div class="grid" style="margin-bottom:12px">
+      <label>Buscar<input type="search" id="fTienda" placeholder="ID o nombre de tienda"></label>
+      <label>Zona<select id="tfZona"><option value="">Todas</option></select></label>
+      <label>Segmento<select id="tfSeg"><option value="">Todos</option><option>Colonia</option><option>Conveniencia</option><option>Carretera</option></select></label>
+      <label>Mostrar<select id="tfEstado"><option value="falta">Solo tiendas con faltantes</option><option value="">Todas las tiendas</option><option value="ok">Solo completas</option></select></label>
+    </div>
+    <details id="tEspacios"><summary>Espacios que se revisan (desmarca los que no se imprimen, por ejemplo la parte de cerveza)</summary><div id="tEspOut" class="segs" style="margin:8px 0 4px"></div></details>
+    <div id="tiendaOut"></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn" id="bMasTiendas" hidden>Mostrar más tiendas</button></div>
+  </div></div></section>
+
+  <section class="view" id="v-listas"><div class="band"><div class="wrap">
+    <div class="tools"><h2>Listas de tiendas</h2><button class="btn sm" id="bNuevaLista">Nueva lista</button></div>
+    <p class="note">Para artes especiales que solo van a ciertas tiendas (por ejemplo SACHET). Crea la lista una vez y se queda guardada para los siguientes pedidos. Si el tema del arte coincide con el nombre de una lista, se aplica solo; también puedes elegirla en cada arte. Una lista siempre gana sobre un arte general del mismo espacio.</p>
+    <div id="listasOut" class="lgrid"></div>
+    <div class="repbox" style="margin-top:18px">
+      <div class="grid" style="margin-top:0">
+        <label>Nombre de la lista<input id="lNombre" placeholder="SACHET"></label>
+        <label style="grid-column:span 2">IDs de tiendas (pega desde Excel)<textarea id="lIds" placeholder="12003&#10;12007&#10;42094"></textarea></label>
+      </div>
+      <p class="read" id="lCuenta"></p>
+      <div class="hrow" style="margin:8px 0 14px"><button class="btn pri sm" id="bGuardarLista">Guardar lista</button><button class="btn sm" id="bBorrarLista">Borrar lista</button></div>
+      <h3>O márcalas aquí</h3>
+      <div class="grid">
+        <label>Zona<select id="lfZona"><option value="">Todas</option></select></label>
+        <label>Segmento<select id="lfSeg"><option value="">Todos</option><option>Colonia</option><option>Conveniencia</option><option>Carretera</option></select></label>
+        <label>Embotelladora<select id="lfEmb"><option value="">Todas</option></select></label>
+        <label>Buscar<input id="lfQ" placeholder="ID o nombre"></label>
+      </div>
+      <div class="hrow" style="margin:10px 0"><button class="btn sm" id="bMarcarF">Marcar las filtradas</button><button class="btn sm" id="bDesmarcarF">Quitar las filtradas</button><span class="read" id="lfInfo" style="margin:0"></span></div>
+      <div class="scroll"><table class="stack" id="lTabla"></table></div>
+    </div>
+  </div></div></section>
+
+  <section class="view" id="v-nombres"><div class="band"><div class="wrap">
+    <h2>Cómo leo el nombre de cada arte</h2>
+    <p class="note" style="margin:10px 0 16px">El nombre del archivo dice todo: para qué segmento es, qué pieza, la medida de diseño, el tema y en qué zonas o embotelladoras aplica.</p>
+    <div class="code">CL_<i>·</i>POSTER EXT 1 INF<i>·</i>_107.5X107.5<i>·</i>_RETIRO<i>·</i>-TDZ</div>
+    <p class="note" style="margin-top:10px">Prefijo de segmento · pieza (y SUP o INF) · medida de diseño · tema (opcional) · alcance después del guion. Agrega <b>SVA_</b> al inicio para tiendas sin venta de alcohol.</p>
+    <div class="ref" id="refOut" style="margin-top:24px"></div>
+    <h3 style="margin-top:32px">Cuando dos artes caen en la misma tienda</h3>
+    <p>Gana el más específico: una lista de tiendas pegada en el arte, luego SVA_, luego una embotelladora, luego una zona y al final TDZ; a igual alcance gana el de un solo segmento. Así puedes subir un arte general (-TDZ) y uno particular (-ARC1, o con lista de tiendas) para el mismo espacio sin que se dupliquen piezas. Si dos artes empatan, aparece un aviso en ambos.</p>
+    <h3 style="margin-top:24px">Medidas</h3>
+    <p>La medida del nombre es la de diseño. Lo que se pide al proveedor sale de la medida real de cada tienda en el consolidado, por eso un mismo póster puede salir en 107.5X107.5, 89.5X107.5 y otras.</p>
+  </div></div></section>
+  <section class="view" id="v-checklist"><div class="band"><div class="wrap">
+    <div class="tools"><h2>Checklist por tienda</h2><button class="btn pri" id="bChkXls">Descargar checklist (Excel)</button></div>
+    <p class="note">Lo que lleva cada tienda en este pedido, para armar y revisar los paquetes. Las palomitas se quedan en este navegador; el Excel trae una columna para marcar.</p>
+    <div class="grid" style="margin-bottom:12px">
+      <label>Buscar<input type="search" id="ckQ" placeholder="ID o nombre de tienda"></label>
+      <label>Zona<select id="ckZona"><option value="">Todas</option></select></label>
+      <label>Segmento<select id="ckSeg"><option value="">Todos</option><option>Colonia</option><option>Conveniencia</option><option>Carretera</option></select></label>
+    </div>
+    <div class="kpis" id="ckKpis" style="padding:0 0 12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+    <div id="ckOut"></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn" id="bMasCk" hidden>Mostrar más tiendas</button></div>
+  </div></div></section>
+
+  <section class="view" id="v-consolidado"><div class="band"><div class="wrap">
+    <div class="tools"><h2>Consolidado de tiendas</h2><button class="btn pri" id="bConsXls">Descargar lo filtrado (Excel)</button></div>
+    <p class="note" id="coNota"></p>
+    <div class="grid" style="margin-bottom:12px">
+      <label>Buscar<input type="search" id="coQ" placeholder="ID o nombre de tienda"></label>
+      <label>Zona<select id="coZona"><option value="">Todas</option></select></label>
+      <label>Segmento<select id="coSeg"><option value="">Todos</option><option>Colonia</option><option>Conveniencia</option><option>Carretera</option></select></label>
+      <label>Formato<select id="coFmt"><option value="">Todos</option></select></label>
+    </div>
+    <details open><summary>Elementos a mostrar</summary>
+      <div class="hrow" style="margin:8px 0"><button class="btn sm" id="coPedido">Los de este pedido</button><button class="btn sm" id="coTodos">Todos</button><button class="btn sm" id="coNinguno">Ninguno</button>
+      <label class="chk"><input type="checkbox" id="coSolo" checked> Solo tiendas que tienen alguno</label></div>
+      <div id="coEls" class="coels"></div>
+    </details>
+    <p class="read" id="coInfo"></p>
+    <div class="scroll"><table id="coTabla" class="matrix"></table></div>
+  </div></div></section>
+
+  <section class="view" id="v-vacio"><div class="band"><div class="wrap"><p class="empty" id="vacioTxt">Cargando…</p></div></div></section>
+</main></div>
+<dialog id="dNuevo"><form id="fNuevo"><h2>Nuevo pedido</h2>
+  <label>Campaña<select id="nCamp"></select></label>
+  <label id="nCampNL" hidden>Nombre de la campaña nueva<input id="nCampN" maxlength="60" placeholder="Enero 27"></label>
+  <label>Nombre del pedido<input id="nNom" maxlength="80" required placeholder="Abarrotes FN"></label>
+  <label>Clase<select id="nClase"><option value="principal">Pedido principal</option><option value="adicional">Pedido adicional</option></select></label>
+  <label>Tipo<select id="nTipo"><option value="FN">Formato nuevo</option><option value="REMOD">Remodeladas</option><option value="ROJO">Rojas</option><option value="TODAS">Todas las tiendas</option></select></label>
+  <label class="chk" id="nCopiaL" hidden><input type="checkbox" id="nCopia"> Copiar las listas especiales y espacios ocultos del pedido abierto</label>
+  <div class="hrow" style="margin-top:16px"><button class="btn pri">Crear</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>
+</form></dialog>
+<dialog id="dProv"><form id="fProv"><h2>Nuevo proveedor</h2><label>Nombre de la empresa<input id="prN" maxlength="80" required></label><label>Contacto (opcional)<input id="prC" maxlength="200" placeholder="Nombre, teléfono o correo"></label>
+  <div class="hrow" style="margin-top:16px"><button class="btn pri">Agregar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div></form></dialog>
+<dialog id="dAsk"><h2 id="aT"></h2><p id="aP"></p><div class="hrow" id="aB" style="margin-top:16px"></div></dialog>
+<input type="file" id="fileArt" accept="image/*,.pdf,.tif,.tiff,.zip" multiple hidden>
+<input type="file" id="fileDir" webkitdirectory multiple hidden>
+<input type="file" id="fileCons" accept=".xlsx,.xlsm" hidden>
+<div id="toast" role="status"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const M = window.Motor;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n || 0).toLocaleString('es-MX');
+const ZN = Object.fromEntries(M.ZONAS.map(z => [z.z, z.a]));
+const ZLABEL = {VALLARTA:'Puerto Vallarta',TEPIC:'Tepic',GUADALAJARA:'Guadalajara',CULIACAN:'Culiacán',MOCHIS:'Los Mochis',MAZATLAN:'Mazatlán',COLIMA:'Colima',TECOMAN:'Tecomán',MANZANILLO:'Manzanillo',GUZMAN:'Ciudad Guzmán'};
+
+let DB = null, E = [], R = null;
+let S = { nombre: '', tipo: 'FN', artes: [] };
+let zonaSel = 'TODAS', undo = [], seq = 1;
+
+function toast(t, ms = 3200) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', ms); }
+function prog(p) { $('prog').style.width = p == null ? '0' : Math.round(p * 100) + '%'; }
+
+// ---------- almacenamiento local (IndexedDB) ----------
+const idb = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('pedido-impresion', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction('kv', mode); const q = fn(t.objectStore('kv')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return { get: k => tx('readonly', s => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', s => s.put(v, k)).catch(() => null), del: k => tx('readwrite', s => s.delete(k)).catch(() => null) };
+})();
+let saveT;
+function persist() { if (!editable()) return; clearTimeout(saveT); $('saveTxt').textContent = 'Cambios sin guardar…'; saveT = setTimeout(guardarPedido, 1200); }
+function snapshotUndo() { undo.push(JSON.stringify(S)); if (undo.length > 30) undo.shift(); $('bDeshacer').disabled = false; }
+
+// ---------- librerías bajo demanda ----------
+const libs = {};
+function lib(url, name) { return libs[url] || (libs[url] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = () => res(window[name]); s.onerror = () => rej(new Error('No se pudo cargar ' + name)); document.head.appendChild(s); })); }
+const EXCELJS = 'vendor/exceljs.min.js';
+const SHEETJS = 'vendor/xlsx.js';
+
+// ---------- consolidado ----------
+async function cargarConsolidado(row) {
+  // row: registro de la tabla consolidados; el contenido está en el almacenamiento privado
+  if (!row) { DB = null; E = []; $('srcTxt').textContent = ARMA ? 'Todavía no hay consolidado: súbelo con "Actualizar consolidado".' : 'Este pedido no tiene consolidado.'; return; }
+  if (CACHE_CONS.has(row.id)) { setDB(CACHE_CONS.get(row.id)); CONS = row; return; }
+  $('srcTxt').textContent = 'Cargando consolidado…';
+  const { data, error } = await sb.storage.from('pedidos').download(row.ruta);
+  if (error) throw error;
+  const d = JSON.parse(await data.text());
+  CACHE_CONS.set(row.id, d); CONS = row; setDB(d);
+}
+
+function setDB(d) {
+  DB = d; E = M.prepElementos(d.elementos);
+  $('srcTxt').textContent = 'Consolidado: ' + (d.src || 'cargado') + ' · ' + fmt(d.tiendas.length) + ' tiendas' + (CONS_ULT && CONS && CONS.id !== CONS_ULT.id ? ' (el que se usó al enviar este pedido)' : '');
+}
+// Lee un CONSOLIDADO .xlsx (hoja CONSOLIDADO GENERAL); el formato lo resuelve Motor.parseConsolidado
+async function importarConsolidado(file) {
+  toast('Leyendo ' + file.name + '…', 8000);
+  const XLSX = await lib(SHEETJS, 'XLSX');
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellFormula: false, cellHTML: false });
+  const ws = wb.Sheets['CONSOLIDADO GENERAL'] || wb.Sheets[wb.SheetNames.find(n => /CONSOLIDADO/i.test(n))];
+  if (!ws) throw new Error('No encontré la hoja "CONSOLIDADO GENERAL"');
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+  const d = M.parseConsolidado(rows, file.name.replace(/\.xlsx?m?$/i, ''));
+  d.fecha = Date.now();
+  clearTimeout(saveT); guardarNombresEls();
+  const ruta = 'consolidado/' + crypto.randomUUID() + '.json';
+  const up = await sb.storage.from('pedidos').upload(ruta, new Blob([JSON.stringify(d)], { type: 'application/json' }), { contentType: 'application/json' });
+  if (up.error) throw new Error('No se pudo subir el consolidado: ' + (up.error.message || up.error));
+  const ins = await sb.from('consolidados').insert({ ruta, src: d.src, tiendas: d.tiendas.length, elementos: d.elementos.length }).select().single();
+  if (ins.error) throw new Error('No se pudo registrar el consolidado.');
+  CONS_ULT = ins.data; CONS = ins.data; CACHE_CONS.set(ins.data.id, d);
+  setDB(d); if (editable()) relinkArtes();
+  toast('Consolidado actualizado: ' + fmt(d.tiendas.length) + ' tiendas, ' + d.elementos.length + ' elementos');
+  persist(); renderAll();
+}
+// Los artes guardan sus elementos por número; al cambiar de consolidado se vuelven a ligar por nombre
+const elId = e => e.g + '|' + e.n;
+function guardarNombresEls() { S.artes.forEach(a => { if (a.els && a.els.every(i => E[i])) a.elNames = a.els.map(i => elId(E[i])); }); }
+function firmaDB() { return DB ? (DB.src || '') + ':' + DB.elementos.length + ':' + DB.elementos.map(e => e.n).join(',').length : ''; }
+function relinkArtes() {
+  const idx = new Map(E.map(e => [elId(e), e.i]));
+  for (const a of S.artes) {
+    const ids = (a.elNames || []).map(n => idx.get(n)).filter(i => i != null);
+    if (a.elNames && ids.length === a.elNames.length && ids.length) { a.els = ids; a.elKey = E[ids[0]].key; continue; }
+    const keep = { segs: a.segs, sva: a.sva, alcance: a.alcance, ids: a.ids, lista: a.lista, pos: a.pos, off: a.off };
+    reparse(a); Object.assign(a, keep);
+  }
+  S.dbSig = firmaDB();
+}
+
+// ---------- miniaturas ----------
+async function miniatura(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 520 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .82);
+  } catch (e) { return placeholder(file.name, '#ddd'); }
+}
+function placeholder(text, color) {
+  const c = document.createElement('canvas'); c.width = c.height = 360; const g = c.getContext('2d');
+  g.fillStyle = color; g.fillRect(0, 0, 360, 360); g.fillStyle = '#111'; g.font = '600 26px Inter, sans-serif';
+  const words = text.replace(/[_-]/g, ' ').split(/\s+/); let line = '', y = 60;
+  for (const w of words) { if (g.measureText(line + w).width > 310) { g.fillText(line, 24, y); y += 34; line = ''; } line += w + ' '; if (y > 320) break; }
+  g.fillText(line, 24, y); return c.toDataURL('image/jpeg', .85);
+}
+
+// ---------- artes ----------
+function nuevoArte(nombre, thumb) {
+  const p = M.parseNombre(nombre, E, S.tipo);
+  const a = Object.assign(p, { id: 'a' + Date.now().toString(36) + (seq++), thumb, off: false });
+  autoLista(a); return a;
+}
+// ---------- importar: archivos sueltos, ZIP o carpetas ----------
+const JSZIP = 'vendor/jszip.min.js';
+const IMG_RE = /\.(jpe?g|png|webp|gif|bmp)$/i, ART_RE = /\.(jpe?g|png|webp|gif|bmp|pdf|tiff?)$/i;
+let REPORTE = null;
+
+async function expandir(files) {
+  // files: [{path, file, date}] -> artes candidatos; abre los ZIP
+  const out = [], ignorados = [];
+  for (const f of files) {
+    if (/\.zip$/i.test(f.path)) {
+      const JSZip = await lib(JSZIP, 'JSZip');
+      const z = await JSZip.loadAsync(f.file);
+      for (const e of Object.values(z.files)) {
+        if (e.dir || /(^|\/)(__MACOSX|\.)/.test(e.name)) continue;
+        const nm = e.name.split('/').pop();
+        if (!ART_RE.test(nm)) { ignorados.push(e.name); continue; }
+        out.push({ path: (f.path.replace(/\.zip$/i, '') + '/' + e.name), name: nm, get: () => e.async('blob'), date: +e.date || 0 });
+      }
+    } else if (ART_RE.test(f.path)) out.push({ path: f.path, name: f.path.split('/').pop(), get: async () => f.file, date: f.file.lastModified || 0 });
+    else if (!/(^|\/)\./.test(f.path)) ignorados.push(f.path);
+  }
+  return { out, ignorados };
+}
+async function leerDrop(dt) {
+  const items = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length) return [...dt.files].map(f => ({ path: f.name, file: f }));
+  const res = [];
+  const walk = async (en, pre) => {
+    if (en.isFile) { const f = await new Promise((ok, ko) => en.file(ok, ko)); res.push({ path: pre + f.name, file: f }); return; }
+    const rd = en.createReader();
+    for (;;) { const b = await new Promise((ok, ko) => rd.readEntries(ok, ko)); if (!b.length) break; for (const c of b) await walk(c, pre + en.name + '/'); }
+  };
+  for (const en of items) await walk(en, '');
+  return res;
+}
+async function sha(blob) {
+  if (!(self.crypto && crypto.subtle)) { const u = new Uint8Array(await blob.arrayBuffer()); let a = 0x811c9dc5, b = 0x1505; for (let i = 0; i < u.length; i++) { a = Math.imul(a ^ u[i], 16777619); b = (Math.imul(b, 33) + u[i]) | 0; } return 'f' + u.length + '-' + (a >>> 0).toString(16) + (b >>> 0).toString(16); }
+  const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+// miniatura incrustada (EXIF) de los JPG de Photoshop/Illustrator: evita abrir la imagen completa
+async function miniExif(blob) {
+  const u = new Uint8Array(await blob.slice(0, 262144).arrayBuffer());
+  if (u[0] !== 0xFF || u[1] !== 0xD8) return null;
+  let p = 2;
+  while (p + 4 < u.length && u[p] === 0xFF && u[p + 1] >= 0xE0 && u[p + 1] <= 0xEF) {
+    const len = (u[p + 2] << 8) | u[p + 3];
+    if (u[p + 1] === 0xE1 && u[p + 4] === 0x45 && u[p + 5] === 0x78) { // APP1 "Exif"
+      const end = Math.min(p + 2 + len, u.length);
+      for (let i = p + 10; i < end - 1; i++) if (u[i] === 0xFF && u[i + 1] === 0xD8) {
+        for (let j = i + 2; j < end - 1; j++) if (u[j] === 0xFF && u[j + 1] === 0xD9) return new Blob([u.slice(i, j + 2)], { type: 'image/jpeg' });
+        break;
+      }
+    }
+    p += 2 + len;
+  }
+  return null;
+}
+async function miniYHash(blob, nombre) {
+  try {
+    let bmp = null;
+    try { const t = await miniExif(blob); if (t) { const b = await createImageBitmap(t); if (Math.max(b.width, b.height) >= 120) bmp = b; } } catch (e) {}
+    if (!bmp) bmp = await createImageBitmap(blob, { resizeWidth: 520, resizeQuality: 'medium' }).catch(() => createImageBitmap(blob));
+    const k = Math.min(1, 520 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    // huella visual (dHash 9x8 promediando bloques, resiste recompresión y cambio de tamaño)
+    const d = document.createElement('canvas'); d.width = 72; d.height = 64; const dg = d.getContext('2d', { willReadFrequently: true });
+    dg.imageSmoothingQuality = 'high'; dg.drawImage(c, 0, 0, 72, 64); const px = dg.getImageData(0, 0, 72, 64).data;
+    const v = []; for (let by = 0; by < 8; by++) for (let bx = 0; bx < 9; bx++) { let t = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const i = ((by * 8 + y) * 72 + bx * 8 + x) * 4; t += px[i] + px[i + 1] + px[i + 2]; } v.push(t); }
+    let bits = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += v[y * 9 + x] > v[y * 9 + x + 1] ? 1 : 0;
+    return { thumb: c.toDataURL('image/jpeg', .82), ph: bits };
+  } catch (e) { return { thumb: placeholder(nombre, '#ddd'), ph: '' }; }
+}
+const ham = (a, b) => { if (!a || !b) return 99; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+const nomKey = n => n.replace(/\.[a-z0-9]+$/i, '').toUpperCase().replace(/\s+/g, ' ').replace(/\s*([_-])\s*/g, '$1').trim();
+function zonasDeRuta(path) {
+  const segs = path.split('/').slice(0, -1).map(x => x.toUpperCase());
+  const out = new Set();
+  for (const sg of segs) for (const z of M.ZONAS) if (z.al.some(t => new RegExp('(^|[^A-Z])' + t + '([^A-Z]|$)').test(sg)) || sg.includes(z.z)) out.add(z.a);
+  return [...out];
+}
+const esCambio = path => /CAMBIO/i.test(path.split('/').slice(0, -1).join('/'));
+
+let CARGA = null; // { cancel }
+function panelCarga(html, error) {
+  const el = $('carga'); el.hidden = !html; el.classList.toggle('err', !!error); el.innerHTML = html || '';
+  const b = $('bCancelarCarga'); if (b) b.onclick = () => { if (CARGA) CARGA.cancel = true; };
+  const c = $('bCerrarCarga'); if (c) c.onclick = () => panelCarga('');
+}
+async function agregarArchivos(lista) {
+  if (!editable()) { toast(PED ? 'Este pedido está en solo lectura' : 'Primero crea o elige un pedido'); return; }
+  if (!DB || !lista.length) { if (!DB) toast('Sube primero el consolidado'); return; }
+  if (CARGA) { toast('Espera a que termine la carga actual'); return; }
+  CARGA = { cancel: false };
+  snapshotUndo();
+  const rep = { leidos: 0, copias: [], reemplazos: [], duplicados: [], adaptaciones: [], ignorados: [], errores: [], nuevos: 0, deCarpeta: 0 };
+  try {
+    panelCarga('<b>Abriendo archivos…</b><div class="bar"><i style="width:2%"></i></div>');
+    let out, ignorados;
+    try { ({ out, ignorados } = await expandir(lista)); }
+    catch (e) { throw new Error(/zip/i.test(lista.map(f => f.path).join()) ? 'No pude abrir el ZIP (puede ser demasiado grande para el navegador). Descomprímelo y arrastra la carpeta, o súbelo por partes.' : (e.message || String(e))); }
+    rep.leidos = out.length; rep.ignorados = ignorados;
+    if (!out.length) throw new Error('No encontré imágenes en lo que subiste.');
+    const porSha = new Map(S.artes.filter(a => a.sha).map(a => [a.sha, a]));
+    const t0 = Date.now(); let hechos = 0, idx = 0;
+    const pinta = (nombre) => {
+      const pct = Math.round(hechos / out.length * 100), seg = hechos ? (Date.now() - t0) / hechos * (out.length - hechos) / 1000 : 0;
+      panelCarga('<div class="tools" style="margin:0"><b>Revisando ' + hechos + ' de ' + out.length + '</b><button class="btn sm" id="bCancelarCarga">Cancelar</button></div><div class="bar"><i style="width:' + Math.max(pct, 2) + '%"></i></div><span class="read">' + esc(nombre || '') + (hechos > 2 ? ' · quedan ~' + (seg < 60 ? Math.ceil(seg) + ' s' : Math.ceil(seg / 60) + ' min') : '') + ' · ' + rep.nuevos + ' nuevos, ' + rep.copias.length + ' copias</span>');
+      prog(hechos / out.length);
+    };
+    pinta('');
+    const trabajo = async () => {
+      while (idx < out.length && !CARGA.cancel) {
+        const f = out[idx++];
+        try {
+          const blob = await f.get();
+          const h = await sha(blob);
+          const ya = porSha.get(h);
+          if (ya && ya.pend) { ya.pend.push(f.path); }
+          else if (ya) { ya.rutas = [...new Set([...(ya.rutas || []), f.path])]; rep.copias.push({ a: ya, path: f.path }); }
+          else {
+            const res = { pend: [] }; porSha.set(h, res); // reservado mientras se hace la miniatura
+            const { thumb, ph } = IMG_RE.test(f.name) ? await miniYHash(blob, f.name) : { thumb: placeholder(f.name, '#ddd'), ph: '' };
+            const a = nuevoArte(f.name, thumb);
+            Object.assign(a, { sha: h, ph, rutas: [f.path], fecha: f.date, cambio: esCambio(f.path) });
+            porSha.set(h, a); S.artes.push(a); rep.nuevos++;
+            res.pend.forEach(pa => { a.rutas.push(pa); rep.copias.push({ a, path: pa }); });
+          }
+        } catch (e) { rep.errores.push(f.path + ': ' + (e.message || e)); }
+        hechos++; pinta(f.name);
+        if (hechos % 25 === 0) persist();
+      }
+    };
+    await Promise.all([1, 2, 3].map(trabajo));
+    // alcance desde la carpeta cuando el nombre no lo trae
+    for (const a of S.artes) {
+      if (!a.rutas || !a.avisos.some(t => /alcance/i.test(t))) continue;
+      const zs = [...new Set(a.rutas.flatMap(zonasDeRuta))];
+      if (zs.length) { a.alcance = zs.join(' '); a.avisos = a.avisos.filter(t => !/alcance/i.test(t)).concat('Alcance tomado de la carpeta: ' + zs.join(', ')); rep.deCarpeta++; }
+    }
+    resolverRepetidos(rep);
+    rep.cancelado = CARGA.cancel;
+    REPORTE = rep; persist(); renderAll();
+    panelCarga(rep.cancelado ? '<div class="tools" style="margin:0"><b>Carga cancelada: se quedaron los ' + rep.nuevos + ' artes que ya estaban leídos.</b><button class="btn sm" id="bCerrarCarga">Cerrar</button></div>' : '');
+    toast(rep.nuevos + ' artes nuevos · ' + rep.copias.length + ' copias descartadas · ' + rep.reemplazos.length + ' reemplazados' + (rep.errores.length ? ' · ' + rep.errores.length + ' con error' : ''), 6000);
+  } catch (e) {
+    persist(); renderAll();
+    panelCarga('<div class="tools" style="margin:0"><b>No se pudo terminar la carga</b><button class="btn sm" id="bCerrarCarga">Cerrar</button></div><p style="margin:6px 0 0">' + esc(e.message || String(e)) + '</p>', true);
+  } finally { prog(null); CARGA = null; }
+}
+function ganador(x, y) { // devuelve el que se queda
+  if (!!x.cambio !== !!y.cambio) return x.cambio ? x : y;
+  if ((y.fecha || 0) !== (x.fecha || 0)) return (y.fecha || 0) > (x.fecha || 0) ? y : x;
+  const copia = a => /\(\d+\)|copia/i.test(a.archivo);
+  return copia(x) && !copia(y) ? y : x;
+}
+function pausar(a, por, motivo, lista) {
+  if (a.off && a.reemplazadoPor === por.id) return;
+  a.off = true; a.reemplazadoPor = por.id;
+  a.avisos = a.avisos.filter(t => !/^Pausado:/.test(t)).concat('Pausado: ' + motivo + ' "' + por.archivo + '"');
+  lista.push({ a, por, motivo });
+}
+function resolverRepetidos(rep) {
+  const act = () => S.artes.filter(a => !a.off);
+  // 1) mismo nombre, imagen distinta -> versión nueva (CAMBIOS o más reciente)
+  const porNom = new Map();
+  for (const a of act()) { const k = nomKey(a.archivo); (porNom.get(k) || porNom.set(k, []).get(k)).push(a); }
+  for (const l of porNom.values()) if (l.length > 1) {
+    const w = l.reduce(ganador);
+    l.filter(a => a !== w).forEach(a => ham(a.ph, w.ph) <= 4 ? pausar(a, w, 'la misma imagen ya está como', rep.duplicados) : pausar(a, w, 'hay una versión más nueva', rep.reemplazos));
+  }
+  // 2) mismo espacio y misma medida con otro nombre
+  const porSlot = new Map();
+  for (const a of act()) { if (!a.els.length) continue; const k = M.familia(a) + '|' + M.normMed(a.medida); (porSlot.get(k) || porSlot.set(k, []).get(k)).push(a); }
+  for (const l of porSlot.values()) if (l.length > 1) {
+    for (const a of l) for (const b of l) {
+      if (a === b || a.off || b.off) continue;
+      if (ham(a.ph, b.ph) <= 6) { const w = ganador(a, b); pausar(w === a ? b : a, w, 'la misma imagen ya está como', rep.duplicados); }
+      else if (!!a.cambio !== !!b.cambio) { const w = ganador(a, b); pausar(w === a ? b : a, w, 'lo reemplaza el cambio', rep.reemplazos); }
+    }
+  }
+  // 3) adaptaciones: misma promo y espacio, distinta medida
+  const fam = new Map();
+  for (const a of act()) { if (!a.els.length) continue; const k = M.familia(a); (fam.get(k) || fam.set(k, []).get(k)).push(a); }
+  rep.adaptaciones = [...fam.values()].filter(l => new Set(l.map(a => M.normMed(a.medida))).size > 1);
+}
+function renderReporte() {
+  const el = $('reporte'); const r = REPORTE;
+  if (!r) { el.innerHTML = ''; return; }
+  const fila = (a, txt) => '<li><img alt="" src="' + a.thumb + '"><span><b>' + esc(a.archivo) + '</b><br>' + esc(txt) + '</span></li>';
+  const sec = (t, items) => items.length ? '<details><summary>' + t + ' (' + items.length + ')</summary><ul class="rep">' + items.join('') + '</ul></details>' : '';
+  el.innerHTML = '<div class="repbox"><div class="tools"><h3>Revisión de la última carga</h3><button class="btn sm" id="bCerrarRep">Cerrar</button></div>' +
+    '<p>' + [r.leidos + ' archivos leídos', r.nuevos + ' artes nuevos', r.copias.length + ' copias descartadas', r.duplicados.length + ' duplicados con otro nombre', r.reemplazos.length + ' reemplazados por cambios', r.adaptaciones.length + ' promos con adaptaciones', r.deCarpeta ? r.deCarpeta + ' con alcance tomado de la carpeta' : '', r.ignorados.length ? r.ignorados.length + ' archivos que no son imagen' : ''].filter(Boolean).join(' · ') + '</p>' +
+    sec('Copias descartadas (mismo archivo en otra carpeta)', r.copias.map(c => fila(c.a, 'Copia en ' + c.path))) +
+    sec('Duplicados con otro nombre (pausados)', r.duplicados.map(d => fila(d.a, 'Misma imagen que ' + d.por.archivo))) +
+    sec('Reemplazados por una versión más nueva (pausados)', r.reemplazos.map(d => fila(d.a, 'Se usa ' + d.por.archivo + (d.por.rutas ? ' (' + d.por.rutas[0] + ')' : '')))) +
+    sec('Adaptaciones de medida', r.adaptaciones.map(l => fila(l[0], 'Medidas: ' + l.map(a => a.medida || '?').join(', ') + ' — cada tienda recibe la de su medida; las demás, la más parecida'))) +
+    sec('Archivos que no se pudieron leer', (r.errores || []).map(p => '<li><span>' + esc(p) + '</span></li>')) +
+    sec('Archivos ignorados', r.ignorados.map(p => '<li><span>' + esc(p) + '</span></li>')) + '</div>';
+  $('bCerrarRep').onclick = () => { REPORTE = null; renderReporte(); };
+}
+function reparse(a) {
+  const p = M.parseNombre(a.archivo, E, S.tipo);
+  Object.assign(a, { pieza: p.pieza, tema: p.tema, medida: p.medida, pos: p.pos, pref: p.pref, segs: p.segs, sva: p.sva, alcance: p.alcance, elKey: p.elKey, els: p.els, avisos: p.avisos });
+}
+
+// opciones de elemento según tipo de pedido
+function opcionesElemento() {
+  const allow = M.gruposPermitidos(S.tipo);
+  const seen = new Map();
+  for (const e of E) { if (allow && !allow.includes(e.g)) continue; if (!seen.has(e.key)) seen.set(e.key, { key: e.key, sec: e.sec === 'FN' ? 'FN' : (e.g === 'FN' ? 'FN' : e.sec), mats: [] }); seen.get(e.key).mats.push(e); }
+  return [...seen.values()];
+}
+const SECN = { FN: 'Formato nuevo', REMOD: 'Remodeladas', ROJO: 'Rojas', TODAS: 'Todas', PUERTA: 'Puerta', CF: 'Cámara fría', MOSTRADOR: 'Mostrador', GONDOLAS: 'Góndolas y mobiliario' };
+
+function selElemento(a) {
+  const ops = opcionesElemento(); const groups = {};
+  ops.forEach(o => (groups[o.sec] = groups[o.sec] || []).push(o));
+  return '<option value="">— elige el elemento —</option>' + Object.entries(groups).map(([g, l]) => '<optgroup label="' + esc(SECN[g] || g) + '">' + l.map(o => '<option value="' + esc(o.key) + '"' + (o.key === a.elKey ? ' selected' : '') + '>' + esc(o.key) + '</option>').join('') + '</optgroup>').join('');
+}
+function selMaterial(a) {
+  const all = E.filter(e => e.key === a.elKey && (M.gruposPermitidos(S.tipo) || [e.g]).includes(e.g));
+  if (all.length < 2) return '';
+  const cur = a.els.length === all.length ? '' : String(a.els[0]);
+  return '<label>Material<select data-f="mat"><option value="">Todos (' + all.map(e => esc(e.mat.split(' ')[0].toLowerCase())).join(' y ') + ')</option>' + all.map(e => '<option value="' + e.i + '"' + (cur === String(e.i) ? ' selected' : '') + '>' + esc(e.mat) + '</option>').join('') + '</select></label>';
+}
+function lecturaAlcance(a) {
+  const ids = M.parseIds(a.ids);
+  if (a.lista && LISTAS[a.lista]) M.parseIds(LISTAS[a.lista].ids).forEach(i => ids.add(i));
+  if (ids.size) return 'Solo ' + ids.size + ' tiendas' + (a.lista ? ' de la lista ' + a.lista : ' pegadas');
+  const tk = M.scopeTokens(a.alcance || 'TDZ');
+  if (tk.includes('TDZ')) return 'Todas las zonas';
+  const z = tk.map(t => M.ZONAS.find(x => x.al.includes(t))).filter(Boolean).map(x => ZLABEL[x.z]);
+  const e = tk.map(t => M.EMB.find(x => x.t === t)).filter(Boolean).map(x => x.n);
+  const bad = tk.filter(t => !M.ZONAS.some(x => x.al.includes(t)) && !M.EMB.some(x => x.t === t));
+  return [z.length ? 'Zonas: ' + z.join(', ') : '', e.length ? 'Embotelladoras: ' + e.join(', ') : '', bad.length ? 'No reconozco: ' + bad.join(', ') : ''].filter(Boolean).join(' · ');
+}
+
+function cardHTML(a, k) {
+  return '<article class="art' + (a.off ? ' off' : '') + '" data-id="' + a.id + '">' +
+    '<img class="thumb" alt="" src="' + a.thumb + '">' +
+    '<div>' +
+      '<input class="fname" data-f="archivo" aria-label="Nombre del archivo" value="' + esc(a.archivo) + '">' +
+      '<div class="grid">' +
+        '<label>Elemento<select data-f="el">' + selElemento(a) + '</select></label>' +
+        selMaterial(a) +
+        '<label>Posición<select data-f="pos"><option value="">Pieza completa</option><option value="SUP"' + (a.pos === 'SUP' ? ' selected' : '') + '>Superior</option><option value="INF"' + (a.pos === 'INF' ? ' selected' : '') + '>Inferior</option></select></label>' +
+        '<label>Alcance<input data-f="alcance" value="' + esc(a.alcance) + '" placeholder="TDZ, PV TEP, ARC1…"></label>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<div><div class="read" style="margin:0 0 4px">Segmentos</div><div class="segs">' + M.SEGS.map(s => '<button type="button" class="seg" data-seg="' + s + '" aria-pressed="' + a.segs.includes(s) + '">' + s + '</button>').join('') + '</div></div>' +
+        '<label class="chk"><input type="checkbox" data-f="sva"' + (a.sva ? ' checked' : '') + '> Solo tiendas SVA (sin alcohol)</label>' +
+      '</div>' +
+      '<div class="grid"><div class="hrow" style="align-items:flex-end"><label style="flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)">Tiendas<select data-f="lista"><option value="">Según el nombre del arte</option>' + Object.keys(LISTAS).sort().map(n => '<option' + (a.lista === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label><button type="button" class="btn sm" data-a="lista">' + (a.lista ? 'Editar lista' : 'Crear lista') + '</button></div></div>' +
+      '<details' + (a.ids ? ' open' : '') + '><summary>Agregar IDs sueltos a este arte</summary><textarea data-f="ids" placeholder="12003, 12007, 42094…">' + esc(a.ids) + '</textarea></details>' +
+      '<div class="read" data-o="lect"></div>' +
+      '<ul class="avisos" data-o="av"></ul>' +
+    '</div>' +
+    '<div class="tot"><b data-o="tot">0</b><small>piezas</small><div class="zs" data-o="zs"></div>' +
+      '<div class="acts"><button class="btn sm" data-a="dup">Duplicar</button><button class="btn sm" data-a="off">' + (a.off ? 'Activar' : 'Pausar') + '</button><button class="btn sm" data-a="del">Quitar</button></div></div>' +
+  '</article>';
+}
+
+function renderLista() {
+  renderReporte();
+  const q = $('fArtes').value.trim().toUpperCase();
+  const list = S.artes.map((a, k) => [a, k]).filter(([a]) => !q || a.archivo.toUpperCase().includes(q));
+  $('lista').innerHTML = list.length ? list.map(([a, k]) => cardHTML(a, k)).join('') :
+    '<p class="empty">' + (S.artes.length ? 'Ningún arte coincide con la búsqueda.' : 'Aún no hay artes. Suelta las imágenes arriba, o carga el ejemplo para ver cómo funciona.') + '</p>';
+  actualizarSalidas();
+}
+
+function recalc() { R = DB ? M.calcular(DB, E, S.artes, S.tipo, LISTAS) : null; }
+
+function actualizarSalidas() {
+  recalc(); if (!R) return;
+  const porArte = new Map();
+  R.lineas.forEach(L => { const m = porArte.get(L.k) || {}; for (const z in L.zonas) m[z] = (m[z] || 0) + L.zonas[z]; porArte.set(L.k, m); });
+  let revisar = 0, piezas = 0;
+  const famTot = new Map(); S.artes.forEach((a, k) => { const f = M.familia(a); famTot.set(f, (famTot.get(f) || 0) + (R.totArte.get(k) || 0)); });
+  S.artes.forEach((a, k) => {
+    const card = document.querySelector('.art[data-id="' + a.id + '"]');
+    const tot = R.totArte.get(k) || 0; piezas += tot;
+    const av = a.avisos.slice();
+    if (!a.els.length) av.push('Sin elemento: este arte no suma piezas');
+    if (a.lista && LISTAS[a.lista] && !M.parseIds(LISTAS[a.lista].ids).size) av.push('La lista ' + a.lista + ' aún no tiene tiendas: este arte no suma piezas hasta que se las agregues en "Listas de tiendas"');
+    const adapt = !a.off && !tot && famTot.get(M.familia(a)) > 0;
+    const pend = a.lista && LISTAS[a.lista] && !M.parseIds(LISTAS[a.lista].ids).size;
+    if (!a.els.length || pend) {} else if (!tot && !a.off && !adapt) av.push('Ninguna tienda del pedido coincide con este arte');
+    const cf = R.conflictos.get(k);
+    if (cf) for (const [o, n] of cf) av.push('Empata con "' + S.artes[o].archivo + '" en ' + n + ' espacios: se queda el que está más arriba. Si uno de los dos es para tiendas especiales, elige su lista en "Tiendas"');
+    if (av.length && !a.off) revisar++;
+    if (!card) return;
+    card.querySelector('[data-o=tot]').textContent = fmt(tot);
+    const zm = porArte.get(k) || {};
+    card.querySelector('[data-o=zs]').textContent = M.ZONAS.filter(z => zm[z.z]).map(z => z.a + ' ' + zm[z.z]).join(' · ');
+    card.querySelector('[data-o=lect]').textContent = (adapt ? 'Adaptación sin tiendas de esta medida en el pedido · ' : '') + (a.tema ? 'Tema: ' + a.tema + ' · ' : '') + (a.medida ? 'Medida de diseño ' + a.medida + ' · ' : '') + lecturaAlcance(a);
+    card.querySelector('[data-o=av]').innerHTML = av.map(t => '<li>' + esc(t) + '</li>').join('');
+  });
+  $('kArtes').textContent = fmt(S.artes.filter(a => !a.off).length);
+  $('kPiezas').textContent = fmt(piezas);
+  $('kTiendas').textContent = fmt(R.universo.length);
+  $('kTiendasL').textContent = 'tiendas ' + M.TIPOS[S.tipo].n.toLowerCase();
+  $('kAvisos').textContent = revisar; $('kAvBox').classList.toggle('alert', revisar > 0);
+  $('cArtes').textContent = S.artes.length || '';
+  $('cListas').textContent = Object.keys(LISTAS).length || '';
+  { const rv = revisionTiendas().filter(r => r.falta).length; $('cTiendas').textContent = rv ? '· ' + fmt(rv) + ' con faltantes' : ''; }
+  const sin = R.control.reduce((n, c) => n + c.sin.length, 0);
+  $('cControl').textContent = sin ? '· ' + fmt(sin) + ' sin arte' : '';
+  const v = vista(); if (v === 'zonas') renderZonas(); if (v === 'control') renderControl(); if (v === 'tiendas') renderTienda(); if (v === 'checklist') renderChecklist(); if (v === 'consolidado') renderConsolidado();
+}
+
+// ---------- eventos de la lista ----------
+function arteDe(el) { const c = el.closest('.art'); return c && S.artes.find(a => a.id === c.dataset.id); }
+$('lista').addEventListener('change', e => {
+  const a = arteDe(e.target); if (!a) return; const f = e.target.dataset.f; snapshotUndo();
+  if (f === 'archivo') { a.archivo = e.target.value.trim(); reparse(a); persist(); renderLista(); return; }
+  if (f === 'el') { a.elKey = e.target.value || null; a.els = E.filter(x => x.key === a.elKey && (M.gruposPermitidos(S.tipo) || [x.g]).includes(x.g)).map(x => x.i); a.avisos = a.avisos.filter(t => !/elemento/i.test(t)); persist(); renderLista(); return; }
+  if (f === 'mat') { const all = E.filter(x => x.key === a.elKey && (M.gruposPermitidos(S.tipo) || [x.g]).includes(x.g)).map(x => x.i); a.els = e.target.value ? [+e.target.value] : all; }
+  if (f === 'pos') a.pos = e.target.value;
+  if (f === 'sva') a.sva = e.target.checked;
+  if (f === 'alcance') { a.alcance = e.target.value.trim().toUpperCase() || 'TDZ'; a.avisos = a.avisos.filter(t => !/alcance|reconozco/i.test(t)); }
+  if (f === 'ids') a.ids = e.target.value;
+  if (f === 'lista') { a.lista = e.target.value; a.listaManual = true; persist(); renderLista(); return; }
+  persist(); actualizarSalidas();
+});
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const a = arteDe(b); if (!a) return;
+  if (b.dataset.seg) {
+    snapshotUndo(); const s = b.dataset.seg; a.segs = a.segs.includes(s) ? a.segs.filter(x => x !== s) : M.SEGS.filter(x => x === s || a.segs.includes(x));
+    b.setAttribute('aria-pressed', a.segs.includes(s)); persist(); actualizarSalidas(); return;
+  }
+  const act = b.dataset.a; if (!act) return;
+  if (act === 'lista') { const n = a.lista || normLista(a.tema) || ''; listaSel = LISTAS[n] ? n : null; if (!LISTAS[n]) { a.lista = ''; } go('listas'); $('lNombre').value = n; $('lIds').value = LISTAS[n] ? LISTAS[n].ids : ''; renderListas(); $('lIds').focus(); return; }
+  snapshotUndo();
+  const k = S.artes.indexOf(a);
+  if (act === 'del') S.artes.splice(k, 1);
+  if (act === 'dup') S.artes.splice(k + 1, 0, Object.assign(JSON.parse(JSON.stringify(a)), { id: 'a' + Date.now().toString(36) + (seq++) }));
+  if (act === 'off') { a.off = !a.off; if (!a.off) { delete a.reemplazadoPor; a.avisos = a.avisos.filter(t => !/^Pausado:/.test(t)); } }
+  persist(); renderLista();
+});
+$('fArtes').addEventListener('input', renderLista);
+$('bDeshacer').onclick = () => { const s = undo.pop(); if (!s) return; S = JSON.parse(s); $('bDeshacer').disabled = !undo.length; syncHeader(); persist(); renderAll(); };
+$('bVaciar').onclick = () => { if (!S.artes.length) return; snapshotUndo(); S.artes = []; persist(); renderAll(); toast('Pedido vacío. Puedes deshacer.'); };
+
+// arrastrar y soltar
+const drop = $('drop');
+drop.onclick = () => $('fileArt').click();
+$('fileArt').onchange = e => { agregarArchivos([...e.target.files].map(f => ({ path: f.name, file: f }))); e.target.value = ''; };
+$('fileDir').onchange = e => { agregarArchivos([...e.target.files].map(f => ({ path: f.webkitRelativePath || f.name, file: f }))); e.target.value = ''; };
+$('bCarpeta').onclick = () => $('fileDir').click();
+for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
+for (const ev of ['dragleave', 'drop']) document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === drop) drop.classList.remove('over'); });
+document.addEventListener('drop', async e => { if (e.dataTransfer && e.dataTransfer.items.length) { go('artes'); try { const l = await leerDrop(e.dataTransfer); agregarArchivos(l); } catch (err) { panelCarga('<b>No pude leer lo que soltaste: ' + esc(err.message || err) + '</b>', true); } } });
+
+// ---------- resumen por zona ----------
+function lineasZona(z, porSeg) {
+  const out = [];
+  for (const L of R.lineas) {
+    if (z && !L.zonas[z]) continue;
+    const a = S.artes[L.k];
+    if (porSeg) {
+      // separar por segmento desde las asignaciones
+      for (const s of M.SEGS) {
+        const q = R.asign.filter(x => x.k === L.k && E[x.ei].mat === L.mat && x.medida === L.medida && x.s.s === s && (!z || x.s.z === z)).reduce((n, x) => n + x.q, 0);
+        if (q) out.push({ L, a, seg: s, q });
+      }
+    } else out.push({ L, a, seg: '', q: z ? L.zonas[z] : L.total });
+  }
+  out.sort((x, y) => x.L.el.i - y.L.el.i || (x.a.pos || '').localeCompare(y.a.pos || '') || x.L.k - y.L.k || x.L.mat.localeCompare(y.L.mat) || x.L.medida.localeCompare(y.L.medida, 'es', { numeric: true }) || x.seg.localeCompare(y.seg));
+  return out;
+}
+function elTxt(L, a) { return L.el.base + (a.pos ? ' · ' + (a.pos === 'SUP' ? 'superior' : 'inferior') : ''); }
+function renderZonas() {
+  if (!R) return;
+  const zs = M.ZONAS.filter(z => R.lineas.some(L => L.zonas[z.z]));
+  $('zchips').innerHTML = ['TODAS', ...zs.map(z => z.z)].map(z => '<button type="button" data-z="' + z + '" aria-pressed="' + (zonaSel === z) + '">' + (z === 'TODAS' ? 'Todas las zonas' : esc(ZLABEL[z] || z)) + '</button>').join('');
+  if (!R.lineas.length) { $('zonasOut').innerHTML = '<p class="empty">Cuando agregues artes, aquí aparece lo que hay que imprimir en cada zona.</p>'; return; }
+  const porSeg = $('optSeg').checked;
+  const lista = zonaSel === 'TODAS' ? zs : zs.filter(z => z.z === zonaSel);
+  let html = '';
+  if (zonaSel === 'TODAS') {
+    const ls = lineasZona(null, false);
+    html += '<div class="zona"><div class="zhead"><b>Todas las zonas</b><span>' + fmt(ls.reduce((n, x) => n + x.q, 0)) + ' piezas</span></div><div class="scroll"><table class="matrix"><thead><tr><th>Imagen</th><th>Archivo</th><th>Elemento</th><th>Material</th><th>Medida</th>' + zs.map(z => '<th class="n">' + z.a + '</th>').join('') + '<th class="n">Total</th></tr></thead><tbody>' +
+      ls.map(x => '<tr><td><img alt="" src="' + x.a.thumb + '"></td><td class="file">' + esc(x.a.archivo) + '</td><td>' + esc(elTxt(x.L, x.a)) + '</td><td>' + esc(x.L.mat) + '</td><td>' + esc(x.L.medida) + '</td>' + zs.map(z => '<td class="n">' + (x.L.zonas[z.z] || '') + '</td>').join('') + '<td class="n big">' + fmt(x.q) + '</td></tr>').join('') +
+      '</tbody></table></div></div>';
+  }
+  for (const z of lista) {
+    const ls = lineasZona(z.z, porSeg);
+    const tot = ls.reduce((n, x) => n + x.q, 0);
+    const mats = {}; ls.forEach(x => mats[x.L.mat] = (mats[x.L.mat] || 0) + x.q);
+    html += '<div class="zona"><div class="zhead"><b>' + esc(ZLABEL[z.z]) + '</b><span>' + fmt(tot) + ' piezas · ' + Object.entries(mats).map(([m, n]) => esc(m || 'sin material') + ' ' + fmt(n)).join(' · ') + '</span></div><div class="scroll"><table class="stack"><thead><tr><th>Imagen</th><th>Archivo</th><th>Elemento</th>' + (porSeg ? '<th>Segmento</th>' : '') + '<th>Material</th><th>Medida</th><th class="n">Cantidad</th></tr></thead><tbody>' +
+      ls.map(x => '<tr><td><img alt="" src="' + x.a.thumb + '"></td><td class="file">' + esc(x.a.archivo) + '</td><td>' + esc(elTxt(x.L, x.a)) + '</td>' + (porSeg ? '<td>' + esc(x.seg) + '</td>' : '') + '<td>' + esc(x.L.mat) + '</td><td>' + esc(x.L.medida) + '</td><td class="n big">' + fmt(x.q) + '</td></tr>').join('') +
+      '</tbody></table></div></div>';
+  }
+  $('zonasOut').innerHTML = html;
+}
+$('zchips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; zonaSel = b.dataset.z; renderZonas(); });
+$('optSeg').onchange = renderZonas;
+
+// ---------- control ----------
+function renderControl() {
+  if (!R) return;
+  if (!R.control.length) { $('ctrlOut').innerHTML = '<p class="empty">Sin artes todavía.</p>'; return; }
+  $('ctrlOut').innerHTML = '<div class="scroll"><table class="stack"><thead><tr><th>Elemento</th><th>Material</th><th>Posición</th><th class="n">Tiendas con el elemento</th><th class="n">Con arte</th><th class="n">Sin arte</th><th>Dónde faltan</th></tr></thead><tbody>' +
+    R.control.map(c => {
+      const pz = {}; c.sin.forEach(s => pz[s.z] = (pz[s.z] || 0) + 1);
+      return '<tr><td>' + esc(c.e.base) + '</td><td>' + esc(c.e.mat) + '</td><td>' + (c.pos === 'SUP' ? 'Superior' : c.pos === 'INF' ? 'Inferior' : 'Completa') + '</td><td class="n">' + c.con + '</td><td class="n ok">' + c.asignadas + '</td><td class="n ' + (c.sin.length ? 'no' : 'ok') + '">' + c.sin.length + '</td><td>' +
+        (c.sin.length ? '<details><summary>' + Object.entries(pz).map(([z, n]) => (ZN[z] || z) + ' ' + n).join(' · ') + '</summary><div class="note">' + c.sin.map(s => esc(s.id + ' ' + s.n + ' (' + (ZN[s.z] || s.z) + ', ' + s.s + ', ' + s.e + ')')).join('<br>') + '</div></details>' : '—') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+// ---------- por tienda ----------
+// Revisión por tienda: cada espacio del pedido, con la miniatura del arte o "Falta" en rojo
+const blobURL = new Map();
+function urlArte(a) {
+  if (!a.thumb || !a.thumb.startsWith('data:')) return a.thumb || '';
+  if (!blobURL.has(a.thumb)) {
+    let u = a.thumb;
+    try { const m = /^data:([^;]+);base64,(.*)$/.exec(a.thumb); const bin = atob(m[2]); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); u = URL.createObjectURL(new Blob([b], { type: m[1] })); } catch (e) {}
+    blobURL.set(a.thumb, u);
+  }
+  return blobURL.get(a.thumb);
+}
+let tPag = 40;
+function espaciosPedido() {
+  // tipos de espacio = elemento + posición que usa algún arte activo
+  const m = new Map();
+  S.artes.forEach(a => { if (a.off) return; a.els.forEach(ei => { const e = E[ei]; const base = e.key; if (!m.has(base)) m.set(base, new Set()); m.get(base).add(a.pos || ''); }); });
+  const out = [];
+  for (const [key, ps] of m) {
+    const pos = ps.has('SUP') || ps.has('INF') ? ['SUP', 'INF', ...(ps.has('') ? [''] : [])] : [''];
+    const els = E.filter(e => e.key === key && (M.gruposPermitidos(S.tipo) || [e.g]).includes(e.g)).map(e => e.i);
+    pos.forEach(p => out.push({ id: key + '|' + p, key, pos: p, els, orden: Math.min(...els) }));
+  }
+  return out.sort((a, b) => a.orden - b.orden || a.pos.localeCompare(b.pos));
+}
+const posTxt = p => p === 'SUP' ? 'superior' : p === 'INF' ? 'inferior' : '';
+function revisionTiendas() {
+  const esp = espaciosPedido().filter(x => !(S.ocultos || []).includes(x.id));
+  const asig = new Map(R.asign.map(x => [x.s.id + '|' + x.ei + '|' + x.pos, x]));
+  return R.universo.map(t => {
+    const sl = [];
+    for (const x of esp) {
+      const ei = x.els.find(i => M.qty(t.el[i], x.pos)); if (ei == null) continue;
+      const a = asig.get(t.id + '|' + ei + '|' + x.pos);
+      sl.push({ x, ei, med: t.el[ei][0], q: M.qty(t.el[ei], x.pos), a });
+    }
+    return { t, sl, falta: sl.filter(z => !z.a).length };
+  });
+}
+function renderTienda() {
+  if (!R) return;
+  const zSel = $('tfZona');
+  if (zSel.options.length < 2) zSel.innerHTML = '<option value="">Todas</option>' + M.ZONAS.map(z => '<option value="' + z.z + '">' + esc(ZLABEL[z.z]) + '</option>').join('');
+  const esp = espaciosPedido();
+  $('tEspOut').innerHTML = esp.length ? esp.map(x => '<button type="button" class="seg" data-esp="' + esc(x.id) + '" aria-pressed="' + !(S.ocultos || []).includes(x.id) + '">' + esc(x.key + (x.pos ? ' · ' + posTxt(x.pos) : '')) + '</button>').join('') : '<span class="note">Agrega artes primero.</span>';
+  if (!esp.length) { $('tiendaOut').innerHTML = '<p class="empty">Cuando agregues artes, aquí verás cada tienda con sus espacios llenos o vacíos.</p>'; $('tKpis').innerHTML = ''; $('bMasTiendas').hidden = true; return; }
+  const all = revisionTiendas();
+  const conF = all.filter(r => r.falta), huecos = all.reduce((n, r) => n + r.falta, 0);
+  $('tKpis').innerHTML = '<div class="kpi"><b>' + fmt(all.length) + '</b><span>tiendas revisadas</span></div><div class="kpi"><b class="ok">' + fmt(all.length - conF.length) + '</b><span>completas</span></div><div class="kpi' + (conF.length ? ' alert' : '') + '"><b>' + fmt(conF.length) + '</b><span>con faltantes</span></div><div class="kpi' + (huecos ? ' alert' : '') + '"><b>' + fmt(huecos) + '</b><span>espacios vacíos</span></div>';
+  const q = $('fTienda').value.trim().toUpperCase(), z = $('tfZona').value, sg = $('tfSeg').value, st = $('tfEstado').value;
+  const lst = all.filter(r => (!q || String(r.t.id).includes(q) || r.t.n.toUpperCase().includes(q)) && (!z || r.t.z === z) && (!sg || r.t.s === sg) && (!st || (st === 'falta' ? r.falta : !r.falta)))
+    .sort((a, b) => M.ZONAS.findIndex(x => x.z === a.t.z) - M.ZONAS.findIndex(x => x.z === b.t.z) || a.t.id - b.t.id);
+  const vis = lst.slice(0, tPag);
+  $('tiendaOut').innerHTML = (lst.length ? '' : '<p class="empty">' + (st === 'falta' ? 'Ninguna tienda tiene espacios vacíos con estos filtros.' : 'Ninguna tienda coincide.') + '</p>') + vis.map(r => {
+    const t = r.t;
+    return '<div class="store' + (r.falta ? ' bad' : '') + '"><div class="shead"><h3>' + esc(t.id + ' · ' + t.n) + '</h3><span class="' + (r.falta ? 'no' : 'ok') + '"><b>' + (r.falta ? r.falta + (r.falta === 1 ? ' espacio vacío' : ' espacios vacíos') : 'Completa') + '</b></span></div>' +
+      '<div style="margin:4px 0 10px">' + [ZLABEL[t.z] || t.z, t.s, t.e, t.f, t.sva ? 'SVA' : ''].filter(Boolean).map(x => '<span class="pill">' + esc(x) + '</span>').join('') + '</div>' +
+      '<div class="tiles">' + r.sl.map(z => {
+        const lab = esc(E[z.ei].base + (z.x.pos ? ' ' + posTxt(z.x.pos) : ''));
+        return z.a ? '<figure class="tile"><img alt="" loading="lazy" src="' + urlArte(S.artes[z.a.k]) + '"><figcaption>' + lab + '<small>' + esc(z.med + (z.q > 1 ? ' ×' + z.q : '')) + '</small><small title="' + esc(S.artes[z.a.k].archivo) + '">' + esc(S.artes[z.a.k].tema || S.artes[z.a.k].archivo) + '</small></figcaption></figure>'
+          : '<figure class="tile miss"><div class="hole">Falta</div><figcaption>' + lab + '<small>' + esc(z.med) + '</small></figcaption></figure>';
+      }).join('') + '</div></div>';
+  }).join('');
+  $('bMasTiendas').hidden = lst.length <= tPag;
+  $('bMasTiendas').textContent = 'Mostrar más tiendas (' + (lst.length - tPag) + ' restantes)';
+}
+$('fTienda').addEventListener('input', () => { tPag = 40; renderTienda(); });
+for (const id of ['tfZona', 'tfSeg', 'tfEstado']) $(id).onchange = () => { tPag = 40; renderTienda(); };
+$('bMasTiendas').onclick = () => { tPag += 40; renderTienda(); };
+$('tEspOut').addEventListener('click', e => { const b = e.target.closest('[data-esp]'); if (!b) return; const id = b.dataset.esp; const o = new Set(S.ocultos || []); o.has(id) ? o.delete(id) : o.add(id); S.ocultos = [...o]; persist(); renderTienda(); });
+
+// ---------- listas de tiendas ----------
+let LISTAS = {}, listaSel = null;
+async function guardarListas() {
+  if (!ARMA) return;
+  const { data } = await sb.from('listas_tiendas').select('nombre');
+  const up = Object.entries(LISTAS).map(([nombre, v]) => ({ nombre, ids: v.ids || '' }));
+  if (up.length) { const r = await sb.from('listas_tiendas').upsert(up); if (r.error) toast('No se pudieron guardar las listas'); }
+  const del = (data || []).map(r => r.nombre).filter(n => !LISTAS[n]);
+  if (del.length) await sb.from('listas_tiendas').delete().in('nombre', del);
+}
+const normLista = n => String(n || '').trim().toUpperCase().replace(/\s+/g, ' ');
+function autoLista(a) {
+  if (a.lista || a.listaManual) return;
+  const t = ' ' + String(a.tema || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ') + ' ';
+  const hit = Object.keys(LISTAS).sort((x, y) => y.length - x.length).find(n => t.includes(' ' + n.replace(/[^A-Z0-9]+/g, ' ').trim() + ' '));
+  if (hit) a.lista = hit;
+}
+function setIdsTxt(set) { $('lIds').value = [...set].sort((a, b) => a - b).join('\n'); cuentaLista(); }
+function idsEditor() { return M.parseIds($('lIds').value); }
+function cuentaLista() {
+  if (!DB) return;
+  const ids = idsEditor(); const by = new Map(DB.tiendas.map(t => [t.id, t]));
+  const ok = [...ids].filter(i => by.has(i)); const pz = {};
+  ok.forEach(i => { const z = by.get(i).z; pz[z] = (pz[z] || 0) + 1; });
+  $('lCuenta').textContent = ok.length + ' tiendas' + (ok.length ? ' (' + M.ZONAS.filter(z => pz[z.z]).map(z => z.a + ' ' + pz[z.z]).join(' · ') + ')' : '') + (ids.size > ok.length ? ' · ' + (ids.size - ok.length) + ' IDs no están en el consolidado' : '');
+}
+function filtradas() {
+  const z = $('lfZona').value, sg = $('lfSeg').value, e = $('lfEmb').value, q = $('lfQ').value.trim().toUpperCase();
+  recalc();
+  return (R ? R.universo : DB.tiendas).filter(t => (!z || t.z === z) && (!sg || t.s === sg) && (!e || t.e === e) && (!q || String(t.id).includes(q) || t.n.toUpperCase().includes(q)));
+}
+function renderTablaLista() {
+  if (!DB) return;
+  const ids = idsEditor(); const f = filtradas(); const vis = f.slice(0, 300);
+  $('lfInfo').textContent = f.length + ' tiendas ' + M.TIPOS[S.tipo].n.toLowerCase() + ' con este filtro' + (f.length > 300 ? ' (se muestran 300; filtra más para ver el resto)' : '');
+  $('lTabla').innerHTML = '<thead><tr><th>En la lista</th><th>ID</th><th>Tienda</th><th>Zona</th><th>Segmento</th><th>Embotelladora</th><th>Formato</th></tr></thead><tbody>' +
+    vis.map(t => '<tr><td><input type="checkbox" class="lchk" data-id="' + t.id + '"' + (ids.has(t.id) ? ' checked' : '') + ' aria-label="Incluir ' + esc(t.n) + '" style="width:22px;height:22px;min-height:0"></td><td>' + t.id + '</td><td>' + esc(t.n) + '</td><td>' + esc(ZLABEL[t.z] || t.z) + '</td><td>' + esc(t.s) + '</td><td>' + esc(t.e) + '</td><td>' + esc(t.f) + '</td></tr>').join('') + '</tbody>';
+}
+function renderListas() {
+  if (!DB) return;
+  if (!$('lfZona').options.length || $('lfZona').options.length < 2) {
+    $('lfZona').innerHTML = '<option value="">Todas</option>' + M.ZONAS.map(z => '<option value="' + z.z + '">' + esc(ZLABEL[z.z]) + '</option>').join('');
+    $('lfEmb').innerHTML = '<option value="">Todas</option>' + [...new Set(DB.tiendas.map(t => t.e).filter(Boolean))].sort().map(e => '<option>' + esc(e) + '</option>').join('');
+  }
+  const ns = Object.keys(LISTAS).sort();
+  $('listasOut').innerHTML = ns.length ? ns.map(n => {
+    const c = M.parseIds(LISTAS[n].ids).size, usan = S.artes.filter(a => a.lista === n).length;
+    return '<button type="button" class="lcard" data-l="' + esc(n) + '" aria-pressed="' + (listaSel === n) + '"><b>' + esc(n) + '</b>' + (c ? c + ' tiendas' : 'Pendiente: sin tiendas') + ' · ' + usan + ' artes la usan</button>';
+  }).join('') : '<p class="note">Aún no hay listas. Escribe un nombre abajo (por ejemplo SACHET), pega los IDs o márcalas en la tabla, y guarda. Si todavía no tienes las tiendas, guárdala vacía: queda pendiente y los artes con ese tema se ligan solos.</p>';
+  cuentaLista(); renderTablaLista();
+}
+$('listasOut').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; listaSel = b.dataset.l; $('lNombre').value = listaSel; $('lIds').value = LISTAS[listaSel].ids; renderListas(); });
+$('bNuevaLista').onclick = () => { listaSel = null; $('lNombre').value = ''; $('lIds').value = ''; renderListas(); $('lNombre').focus(); };
+$('lIds').addEventListener('input', () => { cuentaLista(); renderTablaLista(); });
+for (const id of ['lfZona', 'lfSeg', 'lfEmb']) $(id).onchange = renderTablaLista;
+$('lfQ').addEventListener('input', renderTablaLista);
+$('lTabla').addEventListener('change', e => { const c = e.target.closest('.lchk'); if (!c) return; const s = idsEditor(); c.checked ? s.add(+c.dataset.id) : s.delete(+c.dataset.id); setIdsTxt(s); });
+$('bMarcarF').onclick = () => { const s = idsEditor(); filtradas().forEach(t => s.add(t.id)); setIdsTxt(s); renderTablaLista(); };
+$('bDesmarcarF').onclick = () => { const s = idsEditor(); filtradas().forEach(t => s.delete(t.id)); setIdsTxt(s); renderTablaLista(); };
+$('bGuardarLista').onclick = () => {
+  const n = normLista($('lNombre').value); if (!n) { toast('Ponle nombre a la lista'); $('lNombre').focus(); return; }
+  if (listaSel && listaSel !== n) { delete LISTAS[listaSel]; S.artes.forEach(a => { if (a.lista === listaSel) a.lista = n; }); }
+  LISTAS[n] = { ids: $('lIds').value }; listaSel = n; $('lNombre').value = n; guardarListas();
+  const antes = S.artes.filter(a => a.lista === n).length; S.artes.forEach(autoLista);
+  const ahora = S.artes.filter(a => a.lista === n).length;
+  persist(); renderLista(); renderListas();
+  toast('Lista ' + n + (idsEditor().size ? ' guardada' : ' guardada como pendiente (sin tiendas)') + (ahora > antes ? ' · se aplicó a ' + (ahora - antes) + ' artes con ese tema' : ''));
+};
+$('bBorrarLista').onclick = () => {
+  if (!listaSel) return; const n = listaSel; snapshotUndo();
+  delete LISTAS[n]; S.artes.forEach(a => { if (a.lista === n) { a.lista = ''; } }); listaSel = null; guardarListas();
+  $('lNombre').value = ''; $('lIds').value = ''; persist(); renderLista(); renderListas(); toast('Lista ' + n + ' borrada');
+};
+
+// ---------- referencia de nombres ----------
+function renderRef() {
+  const t = (h, rows) => '<div><h3 style="margin-bottom:8px">' + h + '</h3><table><tbody>' + rows.map(r => '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table></div>';
+  $('refOut').innerHTML =
+    t('Prefijo de segmento', [['CL_', 'Colonia'], ['CV_', 'Conveniencia'], ['CR_', 'Carretera'], ['N_', 'Colonia y Conveniencia'], ['CN_', 'Los tres segmentos'], ['SVA_', 'Antes del prefijo: solo tiendas sin alcohol']]) +
+    t('Alcance: zonas', [['TDZ', 'Todas las zonas'], ...M.ZONAS.map(z => [z.al.join(' o '), ZLABEL[z.z]])]) +
+    t('Alcance: embotelladoras', M.EMB.map(e => [e.t, e.n]));
+}
+
+// ---------- vistas ----------
+const VISTAS = ['artes', 'zonas', 'control', 'tiendas', 'listas', 'checklist', 'consolidado', 'nombres', 'vacio'];
+const VISTAS_PROV = ['zonas', 'checklist', 'consolidado', 'vacio'];
+function vista() { if (!PED) return 'vacio'; const h = location.hash.slice(1); const ok = PROV ? VISTAS_PROV : VISTAS; return ok.includes(h) && h !== 'vacio' ? h : (PROV ? 'zonas' : 'artes'); }
+function go(v) { if (location.hash.slice(1) !== v) location.hash = v; else show(); }
+function show() {
+  const v = vista();
+  VISTAS.forEach(x => $('v-' + x).classList.toggle('on', x === v));
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v === 'zonas') renderZonas(); if (v === 'control') renderControl(); if (v === 'tiendas') renderTienda(); if (v === 'listas') renderListas(); if (v === 'checklist') renderChecklist(); if (v === 'consolidado') renderConsolidado();
+}
+addEventListener('hashchange', show);
+
+function syncHeader() { $('pNombre').value = S.nombre || ''; $('pTipo').value = S.tipo || 'FN'; pintarPedido(); }
+function renderAll() { syncHeader(); renderLista(); show(); }
+$('pNombre').addEventListener('input', e => { S.nombre = e.target.value; persist(); });
+$('pNombre').addEventListener('change', () => { const p = PEDS.find(x => x.id === PED?.id); if (p) { p.nombre = S.nombre; pintarSelectores(); } });
+$('pTipo').onchange = e => {
+  snapshotUndo(); S.tipo = e.target.value;
+  S.artes.forEach(a => { const keep = { segs: a.segs, sva: a.sva, alcance: a.alcance, ids: a.ids, pos: a.pos }; reparse(a); Object.assign(a, keep); });
+  persist(); renderLista(); toast('Pedido de ' + M.TIPOS[S.tipo].n.toLowerCase() + ': ' + fmt(R.universo.length) + ' tiendas');
+};
+
+// ---------- descargas ----------
+async function guardarArchivo(filename, data) {
+  const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+  const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000); toast('Descargando ' + filename); return true;
+}
+const slug = s => (s || 'pedido').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'pedido';
+
+$('bCons').onclick = () => $('fileCons').click();
+$('fileCons').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await importarConsolidado(f); } catch (err) { toast(err.message || 'No pude leer el consolidado', 6000); } };
+
+// ---------- Excel para el proveedor ----------
+$('bExcel').onclick = async () => {
+  if (!R || !R.lineas.length) { toast('Agrega artes primero'); return; }
+  const b = $('bExcel'); b.disabled = true; b.textContent = 'Generando…';
+  try {
+    const ExcelJS = await lib(EXCELJS, 'ExcelJS');
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Pedido de impresión';
+    const img = new Map(), B64 = new Map();
+    await Promise.all(S.artes.map(async a => { B64.set(a.id, await comoDataURL(a.thumb)); }));
+    const imgId = a => { if (!img.has(a.id)) { const m = /^data:image\/(png|jpe?g);base64,(.*)$/.exec(B64.get(a.id) || ''); img.set(a.id, m ? wb.addImage({ base64: m[2], extension: m[1] === 'png' ? 'png' : 'jpeg' }) : null); } return img.get(a.id); };
+    const head = { font: { bold: true, color: { argb: 'FF0B3D22' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB8F5D0' } }, alignment: { vertical: 'middle', wrapText: true } };
+    const titulo = (ws, t, sub) => { ws.getCell('A1').value = t; ws.getCell('A1').font = { bold: true, size: 16 }; ws.getCell('A2').value = sub; ws.getCell('A2').font = { color: { argb: 'FF5C5C5C' } }; };
+    const sub = (S.nombre ? S.nombre + ' · ' : '') + M.TIPOS[S.tipo].n + ' · ' + new Date().toLocaleDateString('es-MX');
+    const zs = M.ZONAS.filter(z => R.lineas.some(L => L.zonas[z.z]));
+    const ROWH = 66;
+    const dims = new Map();
+    await Promise.all(S.artes.map(a => new Promise(res => { const im = new Image(); im.onload = () => { dims.set(a.id, [im.naturalWidth, im.naturalHeight]); res(); }; im.onerror = res; im.src = B64.get(a.id) || a.thumb; })));
+    const putImg = (ws, a, row) => {
+      const id = imgId(a); if (id == null) return;
+      const [w, h] = dims.get(a.id) || [1, 1]; const k = 80 / Math.max(w, h);
+      ws.addImage(id, { tl: { col: 0.1, row: row - 1 + 0.08 }, ext: { width: Math.round(w * k), height: Math.round(h * k) } });
+    };
+    // Resumen
+    const ws0 = wb.addWorksheet('Resumen');
+    titulo(ws0, 'Resumen de impresión por zona', sub);
+    const cols0 = ['Imagen', 'Archivo', 'Elemento', 'Material', 'Medida', ...zs.map(z => z.a), 'Total'];
+    ws0.getRow(4).values = cols0; ws0.getRow(4).eachCell(c => Object.assign(c, head));
+    ws0.columns = [{ width: 13 }, { width: 46 }, { width: 24 }, { width: 22 }, { width: 13 }, ...zs.map(() => ({ width: 7 })), { width: 9 }];
+    let r = 5;
+    for (const x of lineasZona(null, false)) {
+      ws0.getRow(r).values = ['', x.a.archivo, elTxt(x.L, x.a), x.L.mat, x.L.medida, ...zs.map(z => x.L.zonas[z.z] || null), x.q];
+      ws0.getRow(r).height = ROWH; ws0.getRow(r).alignment = { vertical: 'middle', wrapText: true }; ws0.getCell(r, cols0.length).font = { bold: true };
+      putImg(ws0, x.a, r); r++;
+    }
+    ws0.getRow(r).values = ['', 'TOTAL', '', '', '', ...zs.map((z, i) => ({ formula: 'SUM(' + ws0.getColumn(6 + i).letter + '5:' + ws0.getColumn(6 + i).letter + (r - 1) + ')' })), { formula: 'SUM(' + ws0.getColumn(cols0.length).letter + '5:' + ws0.getColumn(cols0.length).letter + (r - 1) + ')' }];
+    ws0.getRow(r).font = { bold: true };
+    ws0.views = [{ state: 'frozen', ySplit: 4, xSplit: 2 }];
+    ws0.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:4' };
+    // Una hoja por zona
+    for (const z of zs) {
+      const ws = wb.addWorksheet(ZLABEL[z.z].slice(0, 31));
+      const ls = lineasZona(z.z, false); const tot = ls.reduce((n, x) => n + x.q, 0);
+      titulo(ws, ZLABEL[z.z] + ' — ' + tot + ' piezas', sub);
+      ws.getRow(4).values = ['Imagen', 'Archivo', 'Elemento', 'Material', 'Medida', 'Cantidad']; ws.getRow(4).eachCell(c => Object.assign(c, head));
+      ws.columns = [{ width: 13 }, { width: 52 }, { width: 26 }, { width: 24 }, { width: 14 }, { width: 11 }];
+      let rr = 5;
+      for (const x of ls) {
+        ws.getRow(rr).values = ['', x.a.archivo, elTxt(x.L, x.a), x.L.mat, x.L.medida, x.q];
+        ws.getRow(rr).height = ROWH; ws.getRow(rr).alignment = { vertical: 'middle', wrapText: true }; ws.getCell(rr, 6).font = { bold: true, size: 14 };
+        putImg(ws, x.a, rr); rr++;
+      }
+      ws.getRow(rr).values = ['', 'TOTAL ' + ZLABEL[z.z].toUpperCase(), '', '', '', { formula: 'SUM(F5:F' + (rr - 1) + ')' }]; ws.getRow(rr).font = { bold: true, size: 13 };
+      ws.views = [{ state: 'frozen', ySplit: 4 }];
+      ws.pageSetup = { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:4' };
+    }
+    // Detalle por tienda
+    const wd = wb.addWorksheet('Detalle por tienda');
+    wd.columns = [{ header: 'ID', width: 9 }, { header: 'Tienda', width: 28 }, { header: 'Zona', width: 14 }, { header: 'Segmento', width: 14 }, { header: 'Embotelladora', width: 16 }, { header: 'SVA', width: 6 }, { header: 'Elemento', width: 24 }, { header: 'Material', width: 22 }, { header: 'Medida', width: 13 }, { header: 'Cant.', width: 7 }, { header: 'Arte', width: 52 }];
+    wd.getRow(1).eachCell(c => Object.assign(c, head));
+    [...R.asign].sort((x, y) => M.ZONAS.findIndex(z => z.z === x.s.z) - M.ZONAS.findIndex(z => z.z === y.s.z) || x.s.id - y.s.id || x.ei - y.ei || x.pos.localeCompare(y.pos))
+      .forEach(x => wd.addRow([x.s.id, x.s.n, x.s.z, x.s.s, x.s.e, x.s.sva ? 'SVA' : '', E[x.ei].base + (x.pos ? ' ' + x.pos : ''), E[x.ei].mat, x.medida, x.q, S.artes[x.k].archivo]));
+    wd.autoFilter = { from: 'A1', to: 'K1' }; wd.views = [{ state: 'frozen', ySplit: 1 }];
+    // Sin arte
+    const wc = wb.addWorksheet('Control sin arte');
+    wc.columns = [{ header: 'Elemento', width: 30 }, { header: 'Material', width: 22 }, { header: 'Posición', width: 10 }, { header: 'ID', width: 9 }, { header: 'Tienda', width: 28 }, { header: 'Zona', width: 14 }, { header: 'Segmento', width: 14 }, { header: 'Embotelladora', width: 16 }];
+    wc.getRow(1).eachCell(c => Object.assign(c, head));
+    R.control.forEach(c => c.sin.forEach(s => wc.addRow([c.e.base, c.e.mat, c.pos, s.id, s.n, s.z, s.s, s.e])));
+    const buf = await wb.xlsx.writeBuffer();
+    await guardarArchivo(slug(S.nombre || 'Pedido ' + M.TIPOS[S.tipo].n) + '.xlsx', new Blob([buf]));
+  } catch (err) { toast('No pude generar el Excel: ' + (err.message || err), 6000); }
+  finally { b.disabled = false; b.textContent = 'Excel para proveedor'; }
+};
+
+// ---------- inicio ----------
+// ---------- Supabase: sesión, campañas, pedidos ----------
+const URL_SB = 'https://dreiipyubftqmxihsbid.supabase.co', KEY_SB = 'sb_publishable_doTvCcFuXe6pLCwA7Mj_rg_n_wDUp8y';
+const sb = supabase.createClient(URL_SB, KEY_SB, { auth: { detectSessionInUrl: false } });
+let YO = null, ARMA = false, PROV = false;
+let CAMPS = [], PEDS = [], PROVS = [], PED = null, CONS = null, CONS_ULT = null;
+const CACHE_CONS = new Map();
+const need = r => { if (r.error) throw r.error; return r.data; };
+const editable = () => ARMA && PED && PED.estado === 'borrador' && !PED.conflicto;
+
+function preguntar(titulo, texto, botones) {
+  return new Promise(ok => {
+    $('aT').textContent = titulo; $('aP').textContent = texto;
+    $('aB').replaceChildren(...[...botones, ['Cancelar', null]].map(([n, v, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = n; b.onclick = () => { $('dAsk').close(); ok(v); }; return b; }));
+    $('dAsk').oncancel = () => ok(null); $('dAsk').showModal();
+  });
+}
+document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+async function comoDataURL(u) {
+  if (!u || u.startsWith('data:')) return u || '';
+  try { const b = await (await fetch(u)).blob(); return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(''); f.readAsDataURL(b); }); } catch (e) { return ''; }
+}
+function dataURLaBlob(d) { const m = /^data:([^;]+);base64,(.*)$/.exec(d); const bin = atob(m[2]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: m[1] }); }
+
+async function guardarPedido() {
+  if (!editable()) return;
+  const ped = PED;
+  try {
+    guardarNombresEls(); S.dbSig = firmaDB();
+    for (const a of S.artes) {
+      if (a.thumb && a.thumb.startsWith('data:') && !a.ruta) {
+        const ruta = 'artes/' + ped.id + '/' + a.id + '.jpg';
+        const r = await sb.storage.from('pedidos').upload(ruta, dataURLaBlob(a.thumb), { contentType: 'image/jpeg', upsert: true });
+        if (!r.error) a.ruta = ruta;
+      }
+    }
+    const usadas = [...new Set(S.artes.map(a => a.lista).filter(n => n && LISTAS[n]))];
+    const datos = { artes: S.artes.map(({ thumb, ...r }) => r), ocultos: S.ocultos || [], dbSig: S.dbSig, listas: Object.fromEntries(usadas.map(n => [n, LISTAS[n]])) };
+    const r = await sb.from('pedidos').update({ datos, nombre: (S.nombre || '').trim() || ped.nombre, tipo: S.tipo }).eq('id', ped.id).eq('version', ped.version).select('version,actualizado');
+    if (r.error) throw r.error;
+    if (!r.data.length) {
+      ped.conflicto = true; aplicarModo();
+      $('saveTxt').textContent = 'Otra persona guardó cambios en este pedido.';
+      const v = await preguntar('Este pedido cambió', 'Alguien más guardó cambios mientras lo tenías abierto. Para no borrar su trabajo, tus últimos cambios no se guardaron. Recarga el pedido para ver la versión más reciente.', [['Recargar pedido', true, 'pri']]);
+      if (v) abrirPedido(ped.id);
+      return;
+    }
+    ped.version = r.data[0].version;
+    if (ped === PED) $('saveTxt').textContent = 'Guardado ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { $('saveTxt').textContent = 'No se pudo guardar. Revisa tu conexión; se reintentará con el siguiente cambio.'; }
+}
+addEventListener('beforeunload', e => { if ($('saveTxt').textContent.startsWith('Cambios sin guardar')) { e.preventDefault(); e.returnValue = ''; } });
+
+const nomProv = id => PROVS.find(p => p.id === id)?.nombre || '';
+const nomCamp = id => CAMPS.find(c => c.id === id)?.nombre || '';
+function pintarSelectores() {
+  const camps = PROV ? CAMPS.filter(c => PEDS.some(p => p.campana_id === c.id)) : CAMPS;
+  const cSel = PED ? PED.campana_id : $('pCamp').value || camps[0]?.id;
+  $('pCamp').innerHTML = camps.length ? camps.map(c => '<option value="' + c.id + '"' + (c.id === cSel ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') : '<option value="">Sin campañas</option>';
+  const ps = PEDS.filter(p => p.campana_id === $('pCamp').value).sort((a, b) => (a.clase === 'principal' ? 0 : 1) - (b.clase === 'principal' ? 0 : 1) || a.creado.localeCompare(b.creado));
+  $('pPed').innerHTML = ps.length ? ps.map(p => '<option value="' + p.id + '"' + (p.id === PED?.id ? ' selected' : '') + '>' + (p.clase === 'principal' ? 'Principal' : 'Adicional') + ' · ' + esc(p.nombre) + (p.estado === 'enviado' ? ' (enviado)' : '') + '</option>').join('') : '<option value="">' + (ARMA ? 'Sin pedidos: crea uno' : 'Sin pedidos') + '</option>';
+}
+function pintarPedido() {
+  const p = PED;
+  $('pedCtl').hidden = !p;
+  if (!p) return;
+  $('pProv').innerHTML = (PROV ? '' : '<option value="">Proveedor que imprime…</option>') + PROVS.map(x => '<option value="' + x.id + '"' + (x.id === p.proveedor_id ? ' selected' : '') + '>' + esc(x.nombre) + '</option>').join('') + (ARMA ? '<option value="+">Agregar proveedor…</option>' : '');
+  const env = p.estado === 'enviado';
+  $('pEstado').textContent = env ? 'Enviado a ' + (nomProv(p.proveedor_id) || 'proveedor') + (p.enviado ? ' el ' + new Date(p.enviado).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '') : (p.conflicto ? 'Desactualizado: recarga' : 'Borrador');
+  $('pEstado').classList.toggle('env', env);
+  $('bEnviar').textContent = env ? 'Regresar a borrador' : 'Enviar al proveedor';
+  $('seccion').textContent = PROV ? 'Pedidos de ' + (nomProv(YO.proveedor_id) || 'tu empresa') : 'Armado de pedidos · ' + nomCamp(p.campana_id) + ' · ' + (p.clase === 'principal' ? 'pedido principal' : 'pedido adicional');
+}
+function aplicarModo() {
+  const ed = editable();
+  document.body.classList.toggle('solo', !ed);
+  $('fsLista').disabled = !ed;
+  for (const id of ['pNombre', 'pTipo']) $(id).disabled = !ed;
+  $('pProv').disabled = !ARMA || PED?.estado === 'enviado';
+  for (const a of document.querySelectorAll('nav a[data-arma]')) a.style.display = PROV ? 'none' : '';
+}
+
+async function cargarListas() {
+  if (!ARMA) return;
+  const r = await sb.from('listas_tiendas').select('nombre,ids');
+  LISTAS = Object.fromEntries((r.data || []).map(x => [x.nombre, { ids: x.ids }]));
+}
+async function cargarCatalogos() {
+  const q = [sb.from('campanas').select('id,nombre').order('nombre'), sb.from('pedidos').select('id,campana_id,nombre,clase,tipo,proveedor_id,estado,version,creado,actualizado,enviado,consolidado_id'), sb.from('proveedores').select('id,nombre,contacto').order('nombre')];
+  const [c, p, v] = (await Promise.all(q)).map(need);
+  CAMPS = c; PEDS = p; PROVS = v;
+  if (ARMA) { const u = await sb.from('consolidados').select('*').order('fecha', { ascending: false }).limit(1); CONS_ULT = (u.data || [])[0] || null; }
+}
+
+async function abrirPedido(id) {
+  clearTimeout(saveT);
+  if (!id) { PED = null; S = { nombre: '', tipo: 'FN', artes: [] }; pintarSelectores(); pintarPedido(); $('vacioTxt').textContent = ARMA ? (CAMPS.length ? 'Elige un pedido o crea uno nuevo con "Nuevo pedido".' : 'Crea tu primer pedido con "Nuevo pedido". Ahí mismo puedes crear la campaña.') : 'Todavía no tienes pedidos enviados. Cuando Kiosko te asigne uno, aparecerá aquí.'; show(); return; }
+  $('saveTxt').textContent = 'Abriendo pedido…';
+  const row = need(await sb.from('pedidos').select('*').eq('id', id).single());
+  PED = row; try { localStorage.setItem('pedidoSel', id); } catch (e) {}
+  const consId = row.estado === 'enviado' || PROV ? row.consolidado_id : (CONS_ULT?.id || row.consolidado_id);
+  let consRow = consId && CONS_ULT && consId === CONS_ULT.id ? CONS_ULT : null;
+  if (!consRow && consId) consRow = need(await sb.from('consolidados').select('*').eq('id', consId).maybeSingle());
+  try { await cargarConsolidado(consRow); } catch (e) { $('srcTxt').textContent = 'No se pudo cargar el consolidado.'; DB = null; E = []; }
+  const d = row.datos || {};
+  S = { nombre: row.nombre, tipo: row.tipo, artes: Array.isArray(d.artes) ? d.artes : [], ocultos: d.ocultos || [], dbSig: d.dbSig };
+  if (PROV || row.estado === 'enviado') LISTAS = d.listas || {};
+  else await cargarListas();
+  if (DB && editable() && S.artes.length && S.dbSig !== firmaDB()) relinkArtes();
+  const rutas = S.artes.map(a => a.ruta).filter(Boolean);
+  if (rutas.length) {
+    const fr = await sb.storage.from('pedidos').createSignedUrls([...new Set(rutas)], 8 * 3600);
+    const m = new Map((fr.data || []).map(x => [x.path, x.signedUrl]));
+    S.artes.forEach(a => { a.thumb = (a.ruta && m.get(a.ruta)) || placeholder(a.archivo, '#ddd'); });
+  } else S.artes.forEach(a => { if (!a.thumb) a.thumb = placeholder(a.archivo, '#ddd'); });
+  undo = []; $('bDeshacer').disabled = true; REPORTE = null; ckPag = 30;
+  pintarSelectores(); aplicarModo();
+  $('saveTxt').textContent = editable() ? 'Los cambios se guardan solos' : (row.estado === 'enviado' ? 'Pedido enviado: solo lectura' : '');
+  renderAll();
+}
+
+$('pCamp').onchange = () => { const p = PEDS.filter(x => x.campana_id === $('pCamp').value).sort((a, b) => (a.clase === 'principal' ? 0 : 1) - (b.clase === 'principal' ? 0 : 1))[0]; abrirPedido(p?.id); };
+$('pPed').onchange = () => abrirPedido($('pPed').value);
+$('pTipo').addEventListener('change', () => { const p = PEDS.find(x => x.id === PED?.id); if (p) p.tipo = S.tipo; });
+$('pProv').onchange = async e => {
+  const v = e.target.value;
+  if (v === '+') { e.target.value = PED.proveedor_id || ''; $('fProv').reset(); $('dProv').showModal(); return; }
+  const r = await sb.from('pedidos').update({ proveedor_id: v || null }).eq('id', PED.id).eq('version', PED.version).select('version');
+  if (r.error || !r.data.length) { toast('No se pudo cambiar el proveedor. Recarga el pedido.'); e.target.value = PED.proveedor_id || ''; return; }
+  PED.proveedor_id = v || null; PED.version = r.data[0].version; const p = PEDS.find(x => x.id === PED.id); if (p) p.proveedor_id = PED.proveedor_id;
+  pintarPedido(); toast(v ? 'Proveedor asignado: ' + nomProv(v) : 'Pedido sin proveedor');
+};
+$('fProv').onsubmit = async e => {
+  e.preventDefault();
+  const r = await sb.from('proveedores').insert({ nombre: $('prN').value.trim(), contacto: $('prC').value.trim() || null }).select().single();
+  if (r.error) { toast(/duplicate|unique/i.test(r.error.message) ? 'Ese proveedor ya existe' : 'No se pudo agregar el proveedor'); return; }
+  $('dProv').close(); PROVS.push(r.data); PROVS.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  $('pProv').innerHTML = ''; pintarPedido(); $('pProv').value = r.data.id; $('pProv').dispatchEvent(new Event('change'));
+};
+$('bEnviar').onclick = async () => {
+  if (!PED) return;
+  if (PED.estado === 'enviado') {
+    if (!await preguntar('¿Regresar a borrador?', 'El proveedor deja de ver este pedido hasta que lo envíes otra vez. Úsalo solo si hay que corregir algo.', [['Regresar a borrador', true, 'pri']])) return;
+    const r = await sb.from('pedidos').update({ estado: 'borrador' }).eq('id', PED.id).eq('version', PED.version).select('version');
+    if (r.error || !r.data.length) return toast('No se pudo cambiar. Recarga el pedido.');
+    return reabrir();
+  }
+  if (!PED.proveedor_id) { toast('Primero elige el proveedor que va a imprimir'); $('pProv').focus(); return; }
+  if (!DB) { toast('Sube el consolidado antes de enviar'); return; }
+  const piezas = R ? R.lineas.reduce((n, l) => n + l.total, 0) : 0;
+  if (!await preguntar('¿Enviar a ' + nomProv(PED.proveedor_id) + '?', 'El proveedor verá este pedido (' + fmt(piezas) + ' piezas) con su resumen por zona, el checklist por tienda y el consolidado, y podrá descargarlos. El pedido queda en solo lectura; si hay que corregir algo, lo regresas a borrador.', [['Enviar', true, 'pri']])) return;
+  clearTimeout(saveT); await guardarPedido(); if (PED.conflicto) return;
+  const r = await sb.from('pedidos').update({ estado: 'enviado', consolidado_id: CONS?.id || null }).eq('id', PED.id).eq('version', PED.version).select('version');
+  if (r.error || !r.data.length) return toast('No se pudo enviar. Recarga el pedido e inténtalo de nuevo.');
+  toast('Pedido enviado a ' + nomProv(PED.proveedor_id)); reabrir();
+};
+async function reabrir() { const id = PED.id; await cargarCatalogos(); await abrirPedido(id); }
+
+$('bNuevo').onclick = () => {
+  $('fNuevo').reset();
+  $('nCamp').innerHTML = CAMPS.map(c => '<option value="' + c.id + '"' + (c.id === (PED?.campana_id || $('pCamp').value) ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '<option value="+">Crear campaña nueva…</option>';
+  if (!CAMPS.length) $('nCamp').value = '+';
+  const tienePrincipal = PEDS.some(p => p.campana_id === $('nCamp').value && p.clase === 'principal');
+  $('nClase').value = tienePrincipal ? 'adicional' : 'principal'; $('nTipo').value = S.tipo || 'FN';
+  $('nCampNL').hidden = $('nCamp').value !== '+'; $('nCopiaL').hidden = !PED;
+  $('dNuevo').showModal();
+};
+$('nCamp').onchange = () => { $('nCampNL').hidden = $('nCamp').value !== '+'; $('nClase').value = PEDS.some(p => p.campana_id === $('nCamp').value && p.clase === 'principal') ? 'adicional' : 'principal'; };
+$('fNuevo').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    let camp = $('nCamp').value;
+    if (camp === '+') {
+      const n = $('nCampN').value.trim(); if (!n) { $('nCampN').focus(); return; }
+      const ya = CAMPS.find(c => c.nombre.toLowerCase() === n.toLowerCase());
+      camp = ya ? ya.id : need(await sb.from('campanas').insert({ nombre: n }).select('id').single()).id;
+    }
+    const datos = $('nCopia').checked && PED ? { artes: [], ocultos: S.ocultos || [], listas: {} } : {};
+    const p = need(await sb.from('pedidos').insert({ campana_id: camp, nombre: $('nNom').value.trim(), clase: $('nClase').value, tipo: $('nTipo').value, datos }).select('id').single());
+    $('dNuevo').close(); await cargarCatalogos(); await abrirPedido(p.id); go('artes');
+    toast('Pedido creado. Suelta los artes para empezar.');
+  } catch (x) { toast('No se pudo crear el pedido: ' + (x.message || x)); }
+};
+
+// ---------- checklist por tienda ----------
+let ckPag = 30;
+const ckClave = () => 'checklist:' + (PED?.id || '');
+function ckMarcas() { try { return new Set(JSON.parse(localStorage.getItem(ckClave()) || '[]')); } catch (e) { return new Set(); } }
+function ckGuardar(set) { try { localStorage.setItem(ckClave(), JSON.stringify([...set])); } catch (e) {} }
+function checklistDatos() {
+  const por = new Map();
+  for (const x of R.asign) { let l = por.get(x.s.id); if (!l) por.set(x.s.id, l = { t: x.s, items: [] }); l.items.push(x); }
+  const zi = z => M.ZONAS.findIndex(q => q.z === z);
+  const out = [...por.values()].sort((a, b) => zi(a.t.z) - zi(b.t.z) || a.t.id - b.t.id);
+  out.forEach(g => g.items.sort((a, b) => a.ei - b.ei || a.pos.localeCompare(b.pos)));
+  return out;
+}
+function renderChecklist() {
+  if (!R) { $('ckOut').innerHTML = '<p class="empty">Sin datos.</p>'; return; }
+  if ($('ckZona').options.length < 2) $('ckZona').innerHTML = '<option value="">Todas</option>' + M.ZONAS.map(z => '<option value="' + z.z + '">' + esc(ZLABEL[z.z]) + '</option>').join('');
+  const marcas = ckMarcas(), all = checklistDatos();
+  const q = $('ckQ').value.trim().toUpperCase(), z = $('ckZona').value, sg = $('ckSeg').value;
+  const lst = all.filter(g => (!q || String(g.t.id).includes(q) || g.t.n.toUpperCase().includes(q)) && (!z || g.t.z === z) && (!sg || g.t.s === sg));
+  const piezas = lst.reduce((n, g) => n + g.items.reduce((m, x) => m + x.q, 0), 0);
+  const listas = lst.filter(g => g.items.every(x => marcas.has(g.t.id + '|' + x.ei + '|' + x.pos))).length;
+  $('ckKpis').innerHTML = '<div class="kpi"><b>' + fmt(lst.length) + '</b><span>tiendas</span></div><div class="kpi"><b>' + fmt(piezas) + '</b><span>piezas</span></div><div class="kpi"><b class="ok">' + fmt(listas) + '</b><span>tiendas palomeadas</span></div>';
+  if (!lst.length) { $('ckOut').innerHTML = '<p class="empty">' + (all.length ? 'Ninguna tienda coincide con el filtro.' : 'Este pedido todavía no asigna piezas a ninguna tienda.') + '</p>'; $('bMasCk').hidden = true; return; }
+  $('ckOut').innerHTML = lst.slice(0, ckPag).map(g => {
+    const t = g.t, tot = g.items.reduce((m, x) => m + x.q, 0);
+    return '<div class="store"><div class="shead"><h3>' + esc(t.id + ' · ' + t.n) + '</h3><b>' + fmt(tot) + ' piezas</b></div><div style="margin:4px 0 8px">' + [ZLABEL[t.z] || t.z, t.s, t.e, t.f, t.sva ? 'SVA' : ''].filter(Boolean).map(x => '<span class="pill">' + esc(x) + '</span>').join('') + '</div>' +
+      '<div class="scroll"><table class="ck"><thead><tr><th>Listo</th><th>Imagen</th><th>Elemento</th><th>Material</th><th>Medida</th><th class="n">Cant.</th><th>Arte</th></tr></thead><tbody>' +
+      g.items.map(x => { const k = t.id + '|' + x.ei + '|' + x.pos, a = S.artes[x.k], on = marcas.has(k); return '<tr' + (on ? ' class="hecho"' : '') + '><td><input type="checkbox" data-ck="' + esc(k) + '"' + (on ? ' checked' : '') + ' aria-label="Listo"></td><td><img alt="" loading="lazy" src="' + esc(urlArte(a)) + '"></td><td>' + esc(E[x.ei].base + (x.pos ? ' ' + posTxt(x.pos) : '')) + '</td><td>' + esc(E[x.ei].mat) + '</td><td>' + esc(x.medida) + '</td><td class="n big">' + x.q + '</td><td class="file">' + esc(a.archivo) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+  }).join('');
+  $('bMasCk').hidden = lst.length <= ckPag; $('bMasCk').textContent = 'Mostrar más tiendas (' + (lst.length - ckPag) + ' restantes)';
+}
+$('ckOut').addEventListener('change', e => { const c = e.target.closest('[data-ck]'); if (!c) return; const m = ckMarcas(); c.checked ? m.add(c.dataset.ck) : m.delete(c.dataset.ck); ckGuardar(m); c.closest('tr').classList.toggle('hecho', c.checked); });
+for (const id of ['ckZona', 'ckSeg']) $(id).onchange = () => { ckPag = 30; renderChecklist(); };
+$('ckQ').addEventListener('input', () => { ckPag = 30; renderChecklist(); });
+$('bMasCk').onclick = () => { ckPag += 30; renderChecklist(); };
+$('bChkXls').onclick = async () => {
+  if (!R || !R.asign.length) return toast('Este pedido no tiene piezas asignadas');
+  const b = $('bChkXls'); b.disabled = true;
+  try {
+    const ExcelJS = await lib(EXCELJS, 'ExcelJS'), wb = new ExcelJS.Workbook();
+    const head = { font: { bold: true, color: { argb: 'FF0B3D22' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB8F5D0' } } };
+    const z = $('ckZona').value, datos = checklistDatos().filter(g => !z || g.t.z === z);
+    const ws = wb.addWorksheet('Checklist');
+    ws.columns = [{ header: 'Listo', width: 7 }, { header: 'Zona', width: 14 }, { header: 'ID', width: 9 }, { header: 'Tienda', width: 28 }, { header: 'Segmento', width: 14 }, { header: 'Embotelladora', width: 16 }, { header: 'Elemento', width: 26 }, { header: 'Material', width: 22 }, { header: 'Medida', width: 13 }, { header: 'Cantidad', width: 9 }, { header: 'Arte', width: 52 }];
+    ws.getRow(1).eachCell(c => Object.assign(c, head));
+    for (const g of datos) for (const x of g.items) ws.addRow(['☐', ZLABEL[g.t.z] || g.t.z, g.t.id, g.t.n, g.t.s, g.t.e, E[x.ei].base + (x.pos ? ' ' + posTxt(x.pos) : ''), E[x.ei].mat, x.medida, x.q, S.artes[x.k].archivo]);
+    ws.autoFilter = { from: 'A1', to: 'K1' }; ws.views = [{ state: 'frozen', ySplit: 1 }];
+    const wt = wb.addWorksheet('Piezas por tienda');
+    wt.columns = [{ header: 'Zona', width: 14 }, { header: 'ID', width: 9 }, { header: 'Tienda', width: 28 }, { header: 'Segmento', width: 14 }, { header: 'Embotelladora', width: 16 }, { header: 'Piezas', width: 9 }];
+    wt.getRow(1).eachCell(c => Object.assign(c, head));
+    for (const g of datos) wt.addRow([ZLABEL[g.t.z] || g.t.z, g.t.id, g.t.n, g.t.s, g.t.e, g.items.reduce((m, x) => m + x.q, 0)]);
+    wt.autoFilter = { from: 'A1', to: 'F1' };
+    await guardarArchivo(slug('Checklist ' + nomCamp(PED.campana_id) + ' ' + S.nombre + (z ? ' ' + (ZLABEL[z] || z) : '')) + '.xlsx', new Blob([await wb.xlsx.writeBuffer()]));
+  } catch (x) { toast('No se pudo generar el checklist: ' + (x.message || x)); } finally { b.disabled = false; }
+};
+
+// ---------- consolidado filtrable ----------
+let coSel = null;
+function coElementosPedido() { return [...new Set(S.artes.filter(a => !a.off).flatMap(a => a.els))]; }
+function coTiendas() {
+  const q = $('coQ').value.trim().toUpperCase(), z = $('coZona').value, sg = $('coSeg').value, f = $('coFmt').value, solo = $('coSolo').checked && coSel.size;
+  return DB.tiendas.filter(t => (!q || String(t.id).includes(q) || t.n.toUpperCase().includes(q)) && (!z || t.z === z) && (!sg || t.s === sg) && (!f || t.f === f) && (!solo || [...coSel].some(i => M.qty(t.el[i]))))
+    .sort((a, b) => M.ZONAS.findIndex(x => x.z === a.z) - M.ZONAS.findIndex(x => x.z === b.z) || a.id - b.id);
+}
+const coCelda = (t, i) => { const v = t.el[i]; if (!v) return ''; return v[0] + ' · ' + (v.length > 2 ? 'sup ' + v[1] + ' / inf ' + v[2] : v[1]); };
+function renderConsolidado() {
+  if (!DB) { $('coNota').textContent = 'No hay consolidado cargado.'; $('coTabla').innerHTML = ''; $('coEls').innerHTML = ''; return; }
+  if (!coSel) { const p = coElementosPedido(); coSel = new Set(p.length ? p : []); }
+  if ($('coZona').options.length < 2) $('coZona').innerHTML = '<option value="">Todas</option>' + M.ZONAS.map(z => '<option value="' + z.z + '">' + esc(ZLABEL[z.z]) + '</option>').join('');
+  const fmts = [...new Set(DB.tiendas.map(t => t.f).filter(Boolean))].sort();
+  if ($('coFmt').options.length !== fmts.length + 1) $('coFmt').innerHTML = '<option value="">Todos</option>' + fmts.map(f => '<option>' + esc(f) + '</option>').join('');
+  $('coNota').textContent = (DB.src || 'Consolidado') + ' · ' + fmt(DB.tiendas.length) + ' tiendas · ' + E.length + ' elementos. Filtra por zona y elige los elementos; la descarga trae exactamente lo que ves filtrado.';
+  const grupos = {}; E.forEach(e => (grupos[e.g] = grupos[e.g] || []).push(e));
+  $('coEls').innerHTML = Object.entries(grupos).map(([g, l]) => '<h4>' + esc(SECN[g] || g) + '</h4>' + l.map(e => '<label><input type="checkbox" data-coel="' + e.i + '"' + (coSel.has(e.i) ? ' checked' : '') + '>' + esc(e.base + (e.tags.length ? ' · ' + e.tags.join(' · ') : '')) + ' <small class="note">' + esc(e.mat) + '</small></label>').join('')).join('');
+  const ts = coTiendas(), els = [...coSel].sort((a, b) => a - b), vis = ts.slice(0, 300);
+  $('coInfo').textContent = fmt(ts.length) + ' tiendas' + (ts.length > 300 ? ' (se muestran 300; la descarga trae todas)' : '') + ' · ' + els.length + ' elementos';
+  $('coTabla').innerHTML = '<thead><tr><th>ID</th><th>Tienda</th><th>Zona</th><th>Segmento</th><th>Embotelladora</th><th>Formato</th>' + els.map(i => '<th>' + esc(E[i].base) + '<br><small class="note">' + esc(E[i].mat) + '</small></th>').join('') + '</tr></thead><tbody>' +
+    vis.map(t => '<tr><td>' + t.id + '</td><td>' + esc(t.n) + '</td><td>' + esc(ZN[t.z] || t.z) + '</td><td>' + esc(t.s) + '</td><td>' + esc(t.e) + '</td><td>' + esc(t.f) + (t.sva ? ' · SVA' : '') + '</td>' + els.map(i => '<td>' + esc(coCelda(t, i)) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+}
+$('coEls').addEventListener('change', e => { const c = e.target.closest('[data-coel]'); if (!c) return; c.checked ? coSel.add(+c.dataset.coel) : coSel.delete(+c.dataset.coel); renderConsolidado(); });
+for (const id of ['coZona', 'coSeg', 'coFmt', 'coSolo']) $(id).onchange = renderConsolidado;
+$('coQ').addEventListener('input', renderConsolidado);
+$('coPedido').onclick = () => { coSel = new Set(coElementosPedido()); renderConsolidado(); };
+$('coTodos').onclick = () => { coSel = new Set(E.map(e => e.i)); renderConsolidado(); };
+$('coNinguno').onclick = () => { coSel = new Set(); renderConsolidado(); };
+$('bConsXls').onclick = async () => {
+  if (!DB) return;
+  const b = $('bConsXls'); b.disabled = true;
+  try {
+    const ExcelJS = await lib(EXCELJS, 'ExcelJS'), wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Consolidado');
+    const els = [...coSel].sort((a, b) => a - b), ts = coTiendas();
+    const cols = [['ID', 9], ['Tienda', 28], ['Zona', 14], ['Segmento', 14], ['Embotelladora', 16], ['Formato', 12], ['SVA', 6]];
+    for (const i of els) { cols.push([E[i].base + ' (' + E[i].mat + ') medida', 16]); if (E[i].pos2) cols.push([E[i].base + ' sup', 8], [E[i].base + ' inf', 8]); else cols.push([E[i].base + ' cant.', 8]); }
+    ws.columns = cols.map(([header, width]) => ({ header, width }));
+    ws.getRow(1).eachCell(c => Object.assign(c, { font: { bold: true, color: { argb: 'FF0B3D22' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB8F5D0' } }, alignment: { wrapText: true, vertical: 'middle' } }));
+    ws.getRow(1).height = 44;
+    for (const t of ts) { const r = [t.id, t.n, ZLABEL[t.z] || t.z, t.s, t.e, t.f, t.sva ? 'SVA' : '']; for (const i of els) { const v = t.el[i]; r.push(v ? v[0] : 'N/A'); if (E[i].pos2) r.push(v ? v[1] : 0, v ? v[2] : 0); else r.push(v ? v[1] : 0); } ws.addRow(r); }
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } }; ws.views = [{ state: 'frozen', ySplit: 1, xSplit: 2 }];
+    const z = $('coZona').value;
+    await guardarArchivo(slug('Consolidado ' + (z ? ZLABEL[z] || z : 'todas las zonas')) + '.xlsx', new Blob([await wb.xlsx.writeBuffer()]));
+  } catch (x) { toast('No se pudo generar el archivo: ' + (x.message || x)); } finally { b.disabled = false; }
+};
+
+// ---------- entrada ----------
+const gate = on => { $('gate').hidden = !on; $('app').hidden = on; };
+async function entrar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { gate(true); return; }
+  const p = need(await sb.from('perfiles').select('*').eq('id', session.user.id).maybeSingle());
+  if (!p?.activo) { await sb.auth.signOut(); gate(true); $('ge').textContent = 'Tu cuenta no tiene acceso. Pídelo a tu administrador.'; return; }
+  YO = p; ARMA = p.rol === 'admin' && (p.arma_pedidos || p.principal); PROV = p.rol === 'proveedor';
+  if (!ARMA && !PROV) { location.replace('./'); return; }
+  document.body.classList.toggle('prov', PROV);
+  $('lnkEnvios').hidden = PROV; $('who').textContent = (PROV ? 'Proveedor · ' : '') + p.correo;
+  gate(false);
+  await cargarCatalogos();
+  if (ARMA) await cargarListas();
+  let id = null; try { id = localStorage.getItem('pedidoSel'); } catch (e) {}
+  if (!PEDS.some(x => x.id === id)) id = (PEDS.slice().sort((a, b) => b.actualizado.localeCompare(a.actualizado))[0] || {}).id;
+  await abrirPedido(id);
+}
+$('fin').onsubmit = async e => {
+  e.preventDefault(); $('ge').textContent = ''; $('gb').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('lc').value.trim(), password: $('lp').value });
+  $('gb').disabled = false;
+  if (error) { $('ge').textContent = error.status === 400 ? 'El correo o la contraseña no son correctos.' : 'No se pudo iniciar sesión. Inténtalo más tarde.'; return; }
+  e.target.reset(); entrar();
+};
+$('bSalir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+renderRef();
+entrar().catch(e => { gate(true); $('ge').textContent = 'No se pudo conectar. Revisa tu internet y recarga.'; });
+
+}
+</script>
+</body>
+</html>
