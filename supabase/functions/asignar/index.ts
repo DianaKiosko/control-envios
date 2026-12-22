@@ -51,6 +51,6 @@ Deno.serve(async (req) => {
       await sb.from('avisos').insert({ correo: p.correo, motivo: 'asignación', guias: n, error: err });
       if (err) { fallas++; motivo = err; } else enviados++;
     }
-    return res({ asignadas: nuevos.length, enviados, fallas, correo: motivo === 'Correo no configurado' ? 'no configurado' : motivo ? 'error' : 'ok' });
+    return res({ asignadas: nuevos.length, enviados, fallas, correo: motivo.startsWith('Correo no configurado') ? 'no configurado' : motivo ? 'error' : 'ok' });
   } catch (e) { console.error(e); return res({ error: 'No se pudo asignar. Inténtalo de nuevo.' }, 500); }
 });

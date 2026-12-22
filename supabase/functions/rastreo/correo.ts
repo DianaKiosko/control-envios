@@ -25,8 +25,12 @@ export const pagina = (titulo: string, intro: string, cuerpo: string) => `<!doct
 export const esc = e;
 
 export async function enviar(para: string, asunto: string, html: string): Promise<string> {
-  const k = Deno.env.get('BREVO_API_KEY'), de = Deno.env.get('CORREO_REMITENTE');
-  if (!k || !de) return 'Correo no configurado';
+  const env = Deno.env.toObject(), k = (env.BREVO_API_KEY || '').trim(), de = (env.CORREO_REMITENTE || '').trim() || 'jmjimenez@mikiosko.mx';
+  if (!k || !de) {
+    // Solo nombres de secretos, nunca valores, para poder ver si alguno quedó mal escrito.
+    const parecidos = Object.keys(env).filter((n) => /brevo|correo|remit|api.?key|sender/i.test(n) && !/^SUPABASE_/.test(n) && n !== 'BREVO_API_KEY' && n !== 'CORREO_REMITENTE');
+    return 'Correo no configurado: falta ' + [!k && 'BREVO_API_KEY', !de && 'CORREO_REMITENTE'].filter(Boolean).join(' y ') + (parecidos.length ? '. Hay secretos con nombre parecido: ' + parecidos.join(', ') : '');
+  }
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST', headers: { 'api-key': k, 'content-type': 'application/json', accept: 'application/json' },
