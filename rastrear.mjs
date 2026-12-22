@@ -44,4 +44,10 @@ if (activas.length) {
 }
 const fin = await llamar({ resultados });
 console.log('Consultadas:', fin.bien, 'Con problema:', fin.mal);
+// Resumen diario por correo: lo pide la consulta programada de la mañana (7 a 10 h de Ciudad de México).
+// El servidor solo lo manda una vez por día, así que si corren dos consultas en ese horario no se repite.
+const hora = new Date(Date.now() - 6 * 36e5).getUTCHours();
+if (process.env.EVENTO === 'schedule' && hora >= 7 && hora < 10) {
+  try { console.log('Resumen diario:', JSON.stringify(await llamar({ resumen: true }))); } catch (e) { console.log('Resumen diario falló:', e.message); }
+}
 if (activas.length && !fin.bien) process.exit(1);

@@ -2,7 +2,9 @@ name: Rastreo Paquetexpress
 on:
   workflow_dispatch:
   schedule:
-    # Lunes a sábado, cada 2 horas de 8:07 a 20:07 en Ciudad de México (UTC-6)
+    # Todos los días a las 7:45 (consulta + resumen diario por correo a las 8 am, Ciudad de México UTC-6)
+    - cron: '45 13 * * *'
+    # Lunes a sábado, cada 2 horas de 8:07 a 20:07 en Ciudad de México
     - cron: '7 14-22/2 * * 1-6'
     - cron: '7 0,2 * * 0,2-6'
 permissions:
@@ -19,3 +21,5 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: node rastrear.mjs
+        env:
+          EVENTO: ${{ github.event_name }}
